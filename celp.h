@@ -99,6 +99,13 @@
 typedef char* celp_charp;
 typedef const char* celp_ccharp;
 
+//internal naming aliases
+#define CELP_FNAME      _celp_fname
+#define CELP_RETURN_VAL _celp_return_val
+#define CELP_ERR        _celp_err
+#define CELP_OUT        _celp_out
+#define CELP_OUT_CLEAN  _celp_out_clean
+
 #define CELP_EXTENSION __extension__
 #define CELP_UNUSED    __attribute__((unused))
 
@@ -284,12 +291,12 @@ celp_last_err_print(void)
         _celp_last_err.line = (_line); \
     CELP_STMT_END
 
-//internal naming aliases
-#define CELP_FNAME      _celp_fname
-#define CELP_RETURN_VAL _celp_return_val
-#define CELP_ERR        _celp_err
-#define CELP_OUT        _celp_out
-#define CELP_OUT_CLEAN  _celp_out_clean
+#define _celp_err_init(err) \
+    celp_err_t *_celp_err_in = (err); \
+    celp_err_t _celp_err_local = CELP_ERR_OK; \
+    celp_err_t *CELP_ERR = (_celp_err_in) ? _celp_err_in : \
+                                            &_celp_err_local; \
+    _celp_err_clear(CELP_ERR); \
 
 #define _celp_err_raise(err, err_code) \
     CELP_STMT_START \
@@ -322,16 +329,6 @@ celp_last_err_print(void)
  * _REQUIRE or _PROPOGATE etc.. don't break, since they all refer to
  * the out label, though macros can't actually return anything obviously.
  */
-
-#define _celp_clean_label(fname) celp_clean_##fname
-#define _celp_out_label(fname) celp_out_##fname
-
-#define _celp_err_init(err) \
-    celp_err_t *_celp_err_in = (err); \
-    celp_err_t _celp_err_local = CELP_ERR_OK; \
-    celp_err_t *CELP_ERR = (_celp_err_in) ? _celp_err_in : \
-                                            &_celp_err_local; \
-    _celp_err_clear(CELP_ERR); \
 
 #define CELP_INIT(err, fname, ...) \
      __label__ CELP_OUT; \
