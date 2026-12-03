@@ -125,9 +125,9 @@ typedef const char* celp_ccharp;
 #define _CELP_CATTT(a, b, c) a##b##c
 #define CELP_CATTT(a, b, c) _CELP_CATTT(a, b, c)
 
-#define CELP_S(prefix)   CELP_CAT(prefix, _s)
-#define CELP_T(prefix)   CELP_CAT(prefix, _t)
-#define CELP_E(prefix)   CELP_CAT(prefix, _e)
+#define CELP_STRUCT(prefix) CELP_CAT(prefix, _s)
+#define CELP_TYPE(prefix)   CELP_CAT(prefix, _t)
+#define CELP_ENUM(prefix)   CELP_CAT(prefix, _e)
 
 //djb2 hash alg
 #define CELP_HASH(buffer, buffer_size) \
@@ -564,9 +564,9 @@ CELP_DEF void celp_log(celp_u8 level,
  *
  * TODO: realloc when shrinking.
  */
-#define _da(T) da_##T
-#define celp_da_s(T) CELP_S(_da(T))
-#define celp_da_t(T) CELP_T(_da(T))
+#define _da(T) celp_da_##T
+#define celp_da_s(T) CELP_STRUCT(_da(T))
+#define celp_da_t(T) CELP_TYPE(_da(T))
 
 #define celp_da(T) \
     typedef struct celp_da_s(T) { \
@@ -762,13 +762,13 @@ CELP_DEF void celp_log(celp_u8 level,
  *
  *     celp_lln_t(int) node = celp_ll_get_at_index_node(&linked, 1, &err);
  */
-#define _lln(T) lln_##T
-#define celp_lln_s(T) CELP_S(_lln(T))
-#define celp_lln_t(T) CELP_T(_lln(T))
+#define _lln(T) celp_lln_##T
+#define celp_lln_s(T) CELP_STRUCT(_lln(T))
+#define celp_lln_t(T) CELP_TYPE(_lln(T))
 
-#define _ll(T) ll_##T
-#define celp_ll_s(T)  CELP_S(_ll(T))
-#define celp_ll_t(T)  CELP_T(_ll(T))
+#define _ll(T) celp_ll_##T
+#define celp_ll_s(T)  CELP_STRUCT(_ll(T))
+#define celp_ll_t(T)  CELP_TYPE(_ll(T))
 
 #define celp_ll(T) \
     typedef struct celp_lln_s(T) { \
@@ -1148,13 +1148,13 @@ CELP_DEF void celp_links_unlink(celp_links_t *links, celp_link_t *link);
  * TODO: realloc and rehash after certain size
  * TODO: update hashing func
  */
-#define _map(kT, vT) CELP_CATTT(CELP_CAT(map_, kT), _, vT)
-#define celp_map_t(kT, vT) CELP_T(_map(kT, vT))
-#define celp_map_s(kT, vT) CELP_S(_map(kT, vT))
+#define _map(kT, vT) CELP_CATTT(CELP_CAT(celp_map_, kT), _, vT)
+#define celp_map_t(kT, vT) CELP_TYPE(_map(kT, vT))
+#define celp_map_s(kT, vT) CELP_STRUCT(_map(kT, vT))
 
-#define _kv(kT, vT)  CELP_CATTT(CELP_CAT(kv_, kT), _, vT) 
-#define celp_kv_t(kT, vT)  CELP_T(_kv(kT, vT)) 
-#define celp_kv_s(kT, vT)  CELP_S(_kv(kT, vT)) 
+#define _kv(kT, vT)  CELP_CATTT(CELP_CAT(celp_kv_, kT), _, vT) 
+#define celp_kv_t(kT, vT)  CELP_TYPE(_kv(kT, vT)) 
+#define celp_kv_s(kT, vT)  CELP_STRUCT(_kv(kT, vT)) 
 
 #define celp_map(kT, vT) \
     typedef struct celp_kv_s(kT, vT) { \
@@ -1403,7 +1403,7 @@ CELP_DEF void celp_links_unlink(celp_links_t *links, celp_link_t *link);
 
 /* celp string */
 celp_da(char);
-typedef da_char_t celp_str_t;
+typedef celp_da_char_t celp_str_t;
 
 CELP_DEF_SI bool 
 _celp_str_eq_raw(celp_ccharp a, celp_usize a_count,
@@ -1821,9 +1821,9 @@ _celp_profile_report(celp_profile_t *profile, celp_u8 depth)
 #endif
 
 /* Vector2 */
-#define _v2(T) v2_##T
-#define celp_v2_s(T) CELP_S(_v2(T))
-#define celp_v2_t(T) CELP_T(_v2(T))
+#define _v2(T) celp_v2_##T
+#define celp_v2_s(T) CELP_STRUCT(_v2(T))
+#define celp_v2_t(T) CELP_TYPE(_v2(T))
 
 #define celp_v2(T) \
     typedef union celp_v2_s(T) { \
@@ -1865,9 +1865,9 @@ _celp_profile_report(celp_profile_t *profile, celp_u8 depth)
 })
 
 /* Vector3 */
-#define _v3(T) v3_##T
-#define celp_v3_s(T) CELP_S(_v3(T))
-#define celp_v3_t(T) CELP_T(_v3(T))
+#define _v3(T) celp_v3_##T
+#define celp_v3_s(T) CELP_STRUCT(_v3(T))
+#define celp_v3_t(T) CELP_TYPE(_v3(T))
 
 #define celp_v3(T) \
     typedef union celp_v3_s(T) { \
@@ -2009,9 +2009,9 @@ _celp_profile_report(celp_profile_t *profile, celp_u8 depth)
  })
 
 /* Vector4 */
-#define _v4(T) v4_##T
-#define celp_v4_t(T) CELP_T(_v4(T))
-#define celp_v4_s(T) CELP_S(_v4(T))
+#define _v4(T) celp_v4_##T
+#define celp_v4_t(T) CELP_TYPE(_v4(T))
+#define celp_v4_s(T) CELP_STRUCT(_v4(T))
 
 #define celp_v4(T) \
     typedef union celp_v4_s(T) { \
@@ -2065,9 +2065,9 @@ _celp_profile_report(celp_profile_t *profile, celp_u8 depth)
 })
 
 /* Matrix4 */
-#define _m4(T) m4_##T
-#define celp_m4_s(T) CELP_S(_m4(T))
-#define celp_m4_t(T) CELP_T(_m4(T))
+#define _m4(T) celp_m4_##T
+#define celp_m4_s(T) CELP_STRUCT(_m4(T))
+#define celp_m4_t(T) CELP_TYPE(_m4(T))
 
 #define celp_m4(T) \
     typedef struct celp_m4_s(T) { \

@@ -3,6 +3,7 @@
 
 celp_ll(int);
 celp_ll_t(int) n;
+typedef celp_lln_t(int) lln_t;
 
 CELP_TEST_SETUP(llne)
 {
@@ -53,7 +54,7 @@ CELP_TESTCASE(llne_add)
     celp_last_err_clear();
     celp_ll_add(&n, 5);
     CELP_EXPECT_EQ(celp_last_err(), CELP_ERR_OK);
-    lln_int_t *curr = n.head->next;
+    lln_t *curr = n.head->next;
     CELP_EXPECT_EQ(curr->data, 5);
 
     celp_last_err_clear();
@@ -107,9 +108,9 @@ CELP_TESTCASE(llne_get_first)
 CELP_TESTCASE(llne_get_first_node)
 {
     celp_last_err_clear();
-    lln_int_t *first = celp_ll_get_first_node(&n);
+    lln_t *first = celp_ll_get_first_node(&n);
     CELP_EXPECT_EQ(celp_last_err(), CELP_ERR_OK);
-    lln_int_t *first_check = n.head->next;
+    lln_t *first_check = n.head->next;
     CELP_EXPECT_EQ(first, first_check);
 }
 
@@ -125,17 +126,17 @@ CELP_TESTCASE(llne_get_last)
 CELP_TESTCASE(llne_get_last_node)
 {
     celp_last_err_clear();
-    lln_int_t *last = celp_ll_get_last_node(&n);
+    lln_t *last = celp_ll_get_last_node(&n);
     CELP_EXPECT_EQ(celp_last_err(), CELP_ERR_OK);
-    lln_int_t *last_check = n.tail->prev;
+    lln_t *last_check = n.tail->prev;
     CELP_EXPECT_EQ(last, last_check);
 }
 
 CELP_TESTCASE(llne_add_after)
 {
     celp_last_err_clear();
-    lln_int_t *check = n.head->next->next;
-    lln_int_t *check_after = check->next;
+    lln_t *check = n.head->next->next;
+    lln_t *check_after = check->next;
     int check_val = 9;
 
     celp_ll_add_after(&n, check_val, check);
@@ -225,17 +226,17 @@ CELP_TESTCASE(llne_remove_at_index_invalid)
 CELP_TESTCASE(llne_remove_node)
 {
     celp_last_err_clear();
-    lln_int_t *node = celp_ll_get_at_index_node(&n, 10);
+    lln_t *node = celp_ll_get_at_index_node(&n, 10);
     CELP_EXPECT_EQ(celp_last_err(), CELP_ERR_OK);
 
-    lln_int_t *node_after = node->next;
+    lln_t *node_after = node->next;
     int count = n.count;
 
     celp_last_err_clear();
     celp_ll_remove_node(&n, node);
     CELP_EXPECT_EQ(celp_last_err(), CELP_ERR_OK);
     celp_last_err_clear();
-    lln_int_t *at_index = celp_ll_get_at_index_node(&n, 10);
+    lln_t *at_index = celp_ll_get_at_index_node(&n, 10);
     CELP_EXPECT_EQ(celp_last_err(), CELP_ERR_OK);
 
     CELP_EXPECT_EQ(n.count, count-1);
@@ -245,7 +246,7 @@ CELP_TESTCASE(llne_remove_node)
 CELP_TESTCASE(llne_remove_node_invalid)
 {
     celp_last_err_clear();
-    lln_int_t invalid = {0, NULL, NULL};
+    lln_t invalid = {0, NULL, NULL};
     celp_ll_remove_node(&n, &invalid);
     CELP_EXPECT_NEQ(celp_last_err(), CELP_ERR_OK);
 } 
