@@ -2551,6 +2551,8 @@ celp_strv_print(const celp_strv_t view)
     #define HASH                    CELP_HASH  
     #define MIN                     CELP_MIN
     #define MAX                     CELP_MAX
+    #define CLAMP_MIN               CELP_CLAMP_MIN
+    #define CLAMP_MAX               CELP_CLAMP_MAX
     #define CLAMP                   CELP_CLAMP
     //ERRORS
     #define err_to_str              celp_err_to_str
