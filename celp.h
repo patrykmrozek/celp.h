@@ -74,11 +74,13 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <stddef.h>
-#include <stdbool.h>
 #include <stdarg.h>
 #include <string.h>
 #include <stdint.h>
 #include <time.h>
+
+#define CELP_TRUE  1
+#define CELP_FALSE 0
 
 #define celp_f32   float
 #define celp_f64   double
@@ -92,19 +94,29 @@
 #define celp_i64   int64_t
 #define celp_usize size_t
 #define celp_isize ssize_t
+#define celp_bool  celp_u8
+#define celp_b32   celp_u32
 typedef char* celp_charp;
 typedef const char* celp_ccharp;
+
+#define CELP_EXTENSION __extension__
+
+#define CELP_STMT_START do {
+#define CELP_STMT_END   } while(0)
+
+#define CELP_EXPR_START CELP_EXTENSION ({
+#define CELP_EXPR_END   })
 
 /* Misc */
 #define CELP_COMP(a, b) \
     memcmp(&(a), &(b), sizeof(a))
 
 #define CELP_SWAP(a, b) \
-    do { \
+    CELP_STMT_START \
         typeof((a)) _tmp = (a); \
         (a) = (b); \
         (b) = _tmp; \
-    } while (0)
+    CELP_STMT_END
 
 #define CELP_MAX(a, b) (((a) > (b)) ? (a) : (b))
 #define CELP_MIN(a, b) (((a) < (b)) ? (a) : (b))
@@ -112,12 +124,7 @@ typedef const char* celp_ccharp;
 #define CELP_CLAMP_MIN(x, min) ((x) < (min) ? (min) : (x))
 #define CELP_CLAMP_MAX(x, max) ((x) > (max) ? (max) : (x))
 #define CELP_CLAMP(x, min, max) \
-    ({ \
-        typeof((x)) _out; \
-        _out = CELP_CLAMP_MIN((x),  (min)); \
-        _out = CELP_CLAMP_MAX(_out, (max)); \
-        _out; \
-     }) 
+    ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 
 #define _CELP_CAT(a, b) a##b
 #define CELP_CAT(a, b) _CELP_CAT(a, b)
@@ -131,13 +138,13 @@ typedef const char* celp_ccharp;
 
 //djb2 hash alg
 #define CELP_HASH(buffer, buffer_size) \
-    ({ \
+    CELP_EXPR_START \
         uint32_t _hash = 5381; \
         for (size_t _i = 0; _i < buffer_size; _i++) { \
             _hash = ((_hash << 5) + _hash) + (uint32_t)buffer[_i]; \
         } \
         _hash; \
-    })
+    CELP_EXPR_END
 
 // celp time
 #define celp_time_t celp_u64
@@ -269,18 +276,18 @@ celp_last_err_print(void)
     (*(err) != CELP_ERR_OK)
 
 #define _celp_err_set_last(_code, _file, _func, _line) \
-    do { \
+    CELP_STMT_START \
         _celp_last_err.err_code = (_code); \
         _celp_last_err.file = (_file); \
         _celp_last_err.func = (_func); \
         _celp_last_err.line = (_line); \
-    } while(0)
+    CELP_STMT_END
 
 #define _celp_err_raise(err, err_code, fname) \
-    do { \
+    CELP_STMT_START \
         _celp_err_set((err), (err_code)); \
         _celp_err_set_last((err_code), __FILE__, #fname, __LINE__); \
-    } while(0)
+    CELP_STMT_END
 
 /* celp macro definintion helpers */
 /*
@@ -342,44 +349,44 @@ celp_last_err_print(void)
     goto _celp_out_label(fname);
 
 #define _celp_fail(err_code, fname) \
-    do { \
+    CELP_STMT_START \
         _celp_err_raise(_celp_err, (err_code), fname); \
         _celp_goto_out(fname); \
-    } while(0)
+    CELP_STMT_END
 
 #define _celp_require(cond, err_code, fname) \
-    do { \
+    CELP_STMT_START \
         if (!(cond)) { \
             _celp_fail((err_code), fname); \
         } \
-    } while(0)
+    CELP_STMT_END
 
 #define _celp_fail_clean(err_code, fname) \
-    do { \
+    CELP_STMT_START \
         _celp_err_raise(_celp_err, (err_code), fname); \
         _celp_goto_clean(fname); \
-    } while(0)
+    CELP_STMT_END
 
 #define _celp_require_clean(cond, err_code, fname) \
-    do { \
+    CELP_STMT_START \
         if (!(cond)) { \
             _celp_fail_clean((err_code), fname); \
         } \
-    } while(0)
+    CELP_STMT_END
 
 #define _celp_propogate(fname) \
-    do { \
+    CELP_STMT_START \
         if (_celp_err_failed(_celp_err)) { \
             _celp_goto_out(fname); \
         } \
-    } while(0)
+    CELP_STMT_END
 
 #define _celp_propogate_clean(fname) \
-    do { \
+    CELP_STMT_START \
         if (_celp_err_failed(_celp_err)) { \
             _celp_goto_clean(fname); \
         } \
-    } while(0)
+    CELP_STMT_END
 
 #define _celp_clean(fname) \
     _celp_goto_out(fname); \
@@ -580,14 +587,14 @@ CELP_DEF void celp_log(celp_u8 level,
 #define _da_item_t(da)  typeof(*(da)->items)
 
 #define _celp_da_clear(da) \
-    do { \
+    CELP_STMT_START \
         (da)->items = NULL;\
         (da)->count = 0;\
         (da)->capacity = 0;\
-    } while(0)
+    CELP_STMT_END
 
 #define _celp_da_reserve(da, expected_capacity, err) \
-    do {\
+    CELP_STMT_START\
         _celp_stmt_init((err), da_reserve); \
         \
         if ((expected_capacity) > (da)->capacity) {\
@@ -608,10 +615,10 @@ CELP_DEF void celp_log(celp_u8 level,
             (da)->capacity = _new_capacity; \
         }\
         _celp_stmt_end(da_reserve); \
-    } while(0)
+    CELP_STMT_END
 
 #define _celp_da_resize(da, size, err) \
-    do { \
+    CELP_STMT_START \
         _celp_stmt_init((err), da_resize); \
         \
         _celp_da_reserve((da), (size), _celp_err); \
@@ -619,10 +626,10 @@ CELP_DEF void celp_log(celp_u8 level,
         (da)->count = (size); \
         \
         _celp_stmt_end(da_resize); \
-    } while(0)
+    CELP_STMT_END
 
 #define _celp_da_append(da, item, err) \
-    do {\
+    CELP_STMT_START\
         _celp_stmt_init((err), da_append); \
         \
         _celp_da_reserve((da), (da)->count + 1, _celp_err);\
@@ -631,10 +638,10 @@ CELP_DEF void celp_log(celp_u8 level,
         (da)->items[(da)->count++] = (item);\
         \
         _celp_stmt_end(da_append); \
-    } while(0)
+    CELP_STMT_END
 
-#define _celp_da_append_n(da, new_items, new_items_count, err); \
-    do { \
+#define _celp_da_append_n(da, new_items, new_items_count, err) \
+    CELP_STMT_START \
         _celp_stmt_init((err), da_append_many); \
         \
         _celp_da_reserve((da), (da)->count + (new_items_count), _celp_err); \
@@ -645,30 +652,30 @@ CELP_DEF void celp_log(celp_u8 level,
         (da)->count += (new_items_count); \
         \
         _celp_stmt_end(da_append_many); \
-    } while(0);
+    CELP_STMT_END
 
 #define _celp_da_last(da, err) \
-    ({ \
+    CELP_EXPR_START \
         _celp_expr_init(_da_item_t((da)), (err), da_last); \
         _celp_require((da)->count > 0, CELP_ERR_EMPTY, da_last); \
         \
         _celp_return = (da)->items[(da)->count-1]; \
         \
         _celp_expr_return(da_last); \
-     })
+     CELP_EXPR_END
 
 #define _celp_da_pop(da, err) \
-    ({ \
+    CELP_EXPR_START \
         _celp_expr_init(_da_item_t((da)), (err), da_pop); \
         _celp_require((da)->count > 0, CELP_ERR_EMPTY, da_pop); \
         \
         _celp_return = (da)->items[--(da)->count]; \
         \
         _celp_expr_return(da_pop); \
-    })
+    CELP_EXPR_END
 
 #define _celp_da_remove(da, idx, err) \
-    ({ \
+    CELP_EXPR_START \
         _celp_expr_init(_da_item_t((da)), (err), da_remove); \
         _celp_require((idx) < (da)->count, CELP_ERR_OOB, da_remove); \
         \
@@ -682,10 +689,10 @@ CELP_DEF void celp_log(celp_u8 level,
         _celp_propogate(da_remove); \
         \
         _celp_expr_return(da_remove); \
-    })
+    CELP_EXPR_END
 
 #define _celp_da_free(da, err) \
-    do { \
+    CELP_STMT_START \
         _celp_stmt_init((err), da_free); \
         _celp_require((da) != NULL && (da)->items != NULL, \
                       CELP_ERR_ARG, da_free); \
@@ -693,7 +700,7 @@ CELP_DEF void celp_log(celp_u8 level,
         _celp_da_clear(da); \
         \
         _celp_stmt_end(da_free); \
-    } while(0)
+    CELP_STMT_END
 
 /* <<<<<<<< celp dynamic array public api >>>>>>>> */
 #define celp_da_init(da)     _celp_da_clear((da))
@@ -734,7 +741,7 @@ CELP_DEF void celp_log(celp_u8 level,
     do{ \
         CELP_INFO("Dynamic Array at: %p, Capacity: %zu, Count: %zu\n", \
              (da), (da)->capacity, (da)->count); \
-    } while(0)
+    CELP_STMT_END
 
 /* celp linked list implementation */
 /*
@@ -786,7 +793,7 @@ CELP_DEF void celp_log(celp_u8 level,
 #define _lln_data_t(ll) typeof((ll)->head->data)
 
 #define _celp_ll_create_node(ll, x, p, n, err) \
-    ({ \
+    CELP_EXPR_START \
         _celp_err_clear((err)); \
         _lln_t((ll)) _node = CELP_MALLOC(sizeof(*((ll)->head))); \
         if (!_node) {\
@@ -798,17 +805,17 @@ CELP_DEF void celp_log(celp_u8 level,
         } \
         \
         _node; \
-    })
+    CELP_EXPR_END
 
 #define _celp_ll_reset(ll) \
-    do { \
+    CELP_STMT_START \
         (ll)->head = NULL; \
         (ll)->tail = NULL; \
         (ll)->count = 0; \
-    } while(0)
+    CELP_STMT_END
 
 #define _celp_ll_init(ll, err) \
-    do { \
+    CELP_STMT_START \
         _celp_stmt_init_clean((err), ll_init); \
         \
         _celp_ll_reset((ll)); \
@@ -829,7 +836,7 @@ CELP_DEF void celp_log(celp_u8 level,
             _celp_ll_reset((ll)); \
         } \
         _celp_stmt_end(ll_init); \
-    } while(0)
+    CELP_STMT_END
 
 #define _celp_ll_foreach(ll, iter) \
     for (_lln_t((ll)) iter = (ll)->head->next; \
@@ -837,47 +844,47 @@ CELP_DEF void celp_log(celp_u8 level,
         iter = iter->next)
 
 #define _celp_ll_get_first(ll, err) \
-    ({ \
+    CELP_EXPR_START \
         _celp_expr_init(_lln_data_t((ll)), (err), ll_get_first); \
         _celp_require((ll)->count > 0, CELP_ERR_EMPTY, ll_get_first); \
         \
         _celp_return = (ll)->head->next->data; \
         \
         _celp_expr_return(ll_get_first); \
-    })
+    CELP_EXPR_END
 
 #define _celp_ll_get_first_node(ll, err) \
-    ({ \
+    CELP_EXPR_START \
         _celp_expr_init(_lln_t((ll)), (err), ll_get_first_node); \
         _celp_require((ll)->count > 0, CELP_ERR_EMPTY, ll_get_first_node); \
         \
         _celp_return = (ll)->head->next; \
         \
         _celp_expr_return(ll_get_first_node); \
-    })
+    CELP_EXPR_END
 
 #define _celp_ll_get_last(ll, err) \
-    ({ \
+    CELP_EXPR_START \
         _celp_expr_init(_lln_data_t((ll)), (err), ll_get_last); \
         _celp_require((ll)->count > 0, CELP_ERR_EMPTY, ll_get_last); \
         \
         _celp_return = (ll)->tail->prev->data; \
         \
         _celp_expr_return(ll_get_last); \
-    })
+    CELP_EXPR_END
 
 #define _celp_ll_get_last_node(ll, err) \
-    ({ \
+    CELP_EXPR_START \
         _celp_expr_init(_lln_t((ll)), (err), ll_get_last_node); \
         _celp_require((ll)->count > 0, CELP_ERR_EMPTY, ll_get_last_node); \
         \
         _celp_return = (ll)->tail->prev; \
         \
         _celp_expr_return(ll_get_last_node); \
-    })
+    CELP_EXPR_END
 
 #define _celp_ll_get_node_at(ll, i, err, out) \
-    do { \
+    CELP_STMT_START \
         *(out) = NULL; \
         _celp_err_clear((err)); \
         \
@@ -890,10 +897,10 @@ CELP_DEF void celp_log(celp_u8 level,
             _curr = _curr->next; \
         } \
         *(out) = _curr; \
-     } while(0)
+     CELP_STMT_END
 
 #define _celp_ll_get_at_index(ll, i, err) \
-    ({ \
+    CELP_EXPR_START \
         _celp_expr_init(_lln_data_t((ll)), (err), ll_get_at_index); \
         _lln_t((ll)) _node = NULL; \
         \
@@ -903,10 +910,10 @@ CELP_DEF void celp_log(celp_u8 level,
         _celp_return = _node->data; \
         \
         _celp_expr_return(ll_get_at_index); \
-     })
+     CELP_EXPR_END
 
 #define _celp_ll_get_at_index_node(ll, i, err) \
-    ({ \
+    CELP_EXPR_START \
         _celp_expr_init(_lln_t((ll)), (err), ll_get_at_index_node); \
         \
         _lln_t((ll)) _node = NULL; \
@@ -916,10 +923,10 @@ CELP_DEF void celp_log(celp_u8 level,
         _celp_return = _node; \
         \
         _celp_expr_return(ll_get_at_index_node); \
-     })
+     CELP_EXPR_END
 
 #define _celp_ll_add_after(ll, x, n, err) \
-    do { \
+    CELP_STMT_START \
         _celp_stmt_init((err), ll_add_after); \
         _celp_require((n) != (ll)->tail, CELP_ERR_ARG, ll_add_after); \
         \
@@ -932,30 +939,30 @@ CELP_DEF void celp_log(celp_u8 level,
         (ll)->count++; \
         \
         _celp_stmt_end(ll_add_after); \
-    } while(0)
+    CELP_STMT_END
 
 #define _celp_ll_add_first(ll, x, err) \
-    do { \
+    CELP_STMT_START \
         _celp_stmt_init((err), ll_add_first); \
         \
         _celp_ll_add_after((ll), (x), (ll)->head, _celp_err); \
         _celp_propogate(ll_add_first); \
         \
         _celp_stmt_end(ll_add_first); \
-    } while(0)
+    CELP_STMT_END
 
 #define _celp_ll_add_last(ll, x, err) \
-    do { \
+    CELP_STMT_START \
         _celp_stmt_init((err), ll_add_last); \
         \
         _celp_ll_add_after((ll), (x), (ll)->tail->prev, _celp_err); \
         _celp_propogate(ll_add_last); \
         \
         _celp_stmt_end(ll_add_last); \
-    } while(0)
+    CELP_STMT_END
 
 #define _celp_ll_remove_first(ll, err) \
-    ({ \
+    CELP_EXPR_START \
         _celp_expr_init(_lln_data_t((ll)), (err), ll_remove_first); \
         _celp_require((ll)->count > 0, CELP_ERR_EMPTY, ll_remove_first); \
         \
@@ -967,10 +974,10 @@ CELP_DEF void celp_log(celp_u8 level,
         (ll)->count--; \
         \
         _celp_expr_return(ll_remove_first); \
-    })
+    CELP_EXPR_END
 
 #define _celp_ll_remove_last(ll, err) \
-    ({ \
+    CELP_EXPR_START \
         _celp_expr_init(_lln_data_t((ll)), (err), ll_remove_last); \
         _celp_require((ll)->count > 0, CELP_ERR_EMPTY, ll_remove_last); \
         \
@@ -982,10 +989,10 @@ CELP_DEF void celp_log(celp_u8 level,
         (ll)->count--; \
         \
         _celp_expr_return(ll_remove_last); \
-    })
+    CELP_EXPR_END
 
 #define _celp_ll_remove_at_index(ll, i, err) \
-    ({ \
+    CELP_EXPR_START \
         _celp_expr_init(_lln_data_t((ll)), (err), ll_remove_at_index); \
         _celp_require((i) >= 0 && (i) < (ll)->count, CELP_ERR_OOB, ll_remove_at_index); \
         _celp_require((ll)->count > 0, CELP_ERR_EMPTY, ll_remove_at_index); \
@@ -1000,35 +1007,35 @@ CELP_DEF void celp_log(celp_u8 level,
         (ll)->count--; \
         \
         _celp_expr_return(ll_remove_at_index); \
-    })
+    CELP_EXPR_END
 
 #define celp_lln_exists(n) ((n) != NULL && \
                           !((n)->next == NULL && (n)->prev == NULL))
 
 #define _celp_ll_remove_node(ll, n, err) \
-    do { \
+    CELP_STMT_START \
         _celp_stmt_init((err), ll_remove_node); \
         _celp_require((ll)->count > 0, CELP_ERR_EMPTY, ll_remove_node); \
         _celp_require(celp_lln_exists((n)), CELP_ERR_ARG, ll_remove_node); \
         \
-        bool _found = false; \
+        celp_bool _found = CELP_FALSE; \
         celp_ll_foreach((ll), _curr) { \
             if (_curr == (n)) { \
                 _curr->next->prev = _curr->prev; \
                 _curr->prev->next = _curr->next; \
                 CELP_FREE(_curr); \
                 (ll)->count--; \
-                _found = true; \
+                _found = CELP_TRUE; \
                 break; \
             } \
         } \
         _celp_require(_found, CELP_ERR_MISSING, ll_remove_node); \
         \
         _celp_stmt_end(ll_remove_node); \
-    } while(0)
+    CELP_STMT_END
 
 #define _celp_ll_free(ll, err) \
-    do { \
+    CELP_STMT_START \
         _celp_stmt_init((err), ll_free); \
         _celp_require((ll) != NULL, CELP_ERR_ARG, ll_free); \
         \
@@ -1045,7 +1052,7 @@ CELP_DEF void celp_log(celp_u8 level,
         (ll)->count = 0; \
         \
         _celp_stmt_end(ll_free); \
-    } while(0)
+    CELP_STMT_END
 
 /* <<<<<<<< celp linked list public api >>>>>>>> */
 #define celp_ll_init(ll, ...) \
@@ -1179,13 +1186,13 @@ CELP_DEF void celp_links_unlink(celp_links_t *links, celp_link_t *link);
 #define _map_v_t(map)           typeof((map)->buckets.items[0].head->data.value)
 
 #define _celp_map_clear(map) \
-    do {\
+    CELP_STMT_START\
         _celp_da_clear(&(map)->buckets); \
         (map)->count = 0; \
-    } while(0)
+    CELP_STMT_END
 
 #define _celp_map_init(map, err) \
-    do { \
+    CELP_STMT_START \
         _celp_stmt_init_clean((err), map_init); \
         \
         (map)->buckets.capacity = CELP_MAP_INITIAL_CAPACITY; \
@@ -1207,23 +1214,23 @@ CELP_DEF void celp_links_unlink(celp_links_t *links, celp_link_t *link);
             for (celp_usize _j = 0; _j < _i; _j++) { \
                 _celp_ll_free(&((map)->buckets.items[_j]), NULL); \
             } \
-            _celp_da_free(&(map)->buckets, _celp_err); \
+            _celp_da_free(&(map)->buckets, NULL); \
             _celp_map_clear((map)); \
         } \
         _celp_stmt_end(map_init); \
-    } while(0)
+    CELP_STMT_END
 
 #define _celp_map_get_hash(map, k) \
-    ({ \
+    CELP_EXPR_START \
         const unsigned char* _k_bytes = (const unsigned char*)&(k); \
         celp_u32 _h = CELP_HASH(_k_bytes, \
                       sizeof((k))) % (map)->buckets.count; \
         _h; \
-     })
+     CELP_EXPR_END
 
 /*returns the hashed bucket, and whether or not the key was found */
 #define _celp_map_find_k(map, k, hash, out, err) \
-    do { \
+    CELP_STMT_START \
         _celp_err_clear((err)); \
         \
         *(out) = NULL; \
@@ -1231,20 +1238,20 @@ CELP_DEF void celp_links_unlink(celp_links_t *links, celp_link_t *link);
             _celp_err_raise((err), CELP_ERR_ARG, map_find_k); \
             break; \
         } \
-        /* bool _found = false; */ \
+        /* celp_bool _found = CELP_FALSE; */ \
         _celp_ll_foreach(&(map)->buckets.items[(hash)], _bucket) {\
             if (CELP_COMP(_bucket->data.key, (k)) == 0) { \
                 *(out) = _bucket; \
-                /* _found = true; */ \
+                /* _found = CELP_TRUE; */ \
                 break; \
             } \
         } \
         /* maybe should make a CELP_WARN for this sort of stuff */ \
         /* if (!_found) CELP_TRACE(0, "didnt find the node within the bucket..."); */ \
-    } while(0)
+    CELP_STMT_END
 
 #define _celp_map_insert(map, k, v, err) \
-    do { \
+    CELP_STMT_START \
         _celp_stmt_init((err), map_insert); \
         \
         _map_k_t((map)) _k = (k); \
@@ -1265,12 +1272,12 @@ CELP_DEF void celp_links_unlink(celp_links_t *links, celp_link_t *link);
             (map)->count++; \
         } \
         _celp_stmt_end(map_insert); \
-    } while(0)
+    CELP_STMT_END
 
 // assumes the value can be incremented
 // if the key isnt already in the map it assigns value 1
 #define _celp_map_increment(map, k, err) \
-    do { \
+    CELP_STMT_START \
         _celp_stmt_init((err), map_increment); \
         \
         _map_k_t((map)) _k = (k); \
@@ -1291,11 +1298,11 @@ CELP_DEF void celp_links_unlink(celp_links_t *links, celp_link_t *link);
             (map)->count++; \
         } \
         _celp_stmt_end(map_increment); \
-    } while(0)
+    CELP_STMT_END
 
 #define _celp_map_contains(map, k, err) \
-    ({ \
-        _celp_expr_init(bool, (err), map_contains); \
+    CELP_EXPR_START \
+        _celp_expr_init(celp_bool, (err), map_contains); \
         _celp_require((map)->buckets.capacity > 0, \
                       CELP_ERR_EMPTY, map_contains); \
         \
@@ -1308,10 +1315,10 @@ CELP_DEF void celp_links_unlink(celp_links_t *links, celp_link_t *link);
         _celp_return = (_node != NULL); \
         \
         _celp_expr_return(map_contains); \
-    })
+    CELP_EXPR_END
 
 #define _celp_map_get(map, k, dval, err) \
-    ({ \
+    CELP_EXPR_START \
         _celp_expr_init(typeof((dval)), (err), map_get); \
         \
         _map_k_t((map)) _k = (k); \
@@ -1327,10 +1334,10 @@ CELP_DEF void celp_links_unlink(celp_links_t *links, celp_link_t *link);
             _celp_return = (dval); \
         } \
         _celp_expr_return( map_get); \
-    })
+    CELP_EXPR_END
 
 #define _celp_map_remove(map, k, err) \
-    ({ \
+    CELP_EXPR_START \
         _celp_expr_init(_map_v_t((map)), (err), map_remove); \
         _celp_require((map)->count > 0, CELP_ERR_EMPTY, map_remove); \
         \
@@ -1348,10 +1355,10 @@ CELP_DEF void celp_links_unlink(celp_links_t *links, celp_link_t *link);
             (map)->count--; \
         } \
         _celp_expr_return(map_remove); \
-    })
+    CELP_EXPR_END
 
 #define _celp_map_free(map, err) \
-    do { \
+    CELP_STMT_START \
         _celp_stmt_init((err), map_free); \
         _celp_require((map) != NULL, CELP_ERR_ARG, map_free); \
         \
@@ -1359,11 +1366,11 @@ CELP_DEF void celp_links_unlink(celp_links_t *links, celp_link_t *link);
             _celp_ll_free(_b, _celp_err); \
             _celp_propogate(map_free); \
         } \
-        _celp_da_free(&(map)->buckets, _celp_err); \
+        _celp_da_free(&(map)->buckets, NULL); \
         _celp_map_clear((map)); \
         \
         _celp_stmt_end(map_free); \
-    } while(0)
+    CELP_STMT_END
 
 /* <<<<<<<< celp hash map public api >>>>>>>> */
 #define celp_map_is_empty(map) ((map)->count == 0)
@@ -1394,30 +1401,30 @@ CELP_DEF void celp_links_unlink(celp_links_t *links, celp_link_t *link);
         celp_ll_foreach(_b, iter)
 
 #define celp_map_info(map) \
-    do { \
+    CELP_STMT_START \
         CELP_INFO("Map at: %p, Capacity: %zu, Count: %zu", \
              (map), (map)->buckets.capacity, (map)->count); \
-    } while(0)
+    CELP_STMT_END
 
 
 /* celp string */
 celp_da(char);
 typedef celp_da_char_t celp_str_t;
 
-CELP_DEF_SI bool 
+CELP_DEF_SI celp_bool 
 _celp_str_eq_raw(celp_ccharp a, celp_usize a_count,
                  celp_ccharp b, celp_usize b_count)
 {
     return a_count == b_count && memcmp(a, b, a_count) == 0;
 }
 
-CELP_DEF_SI bool 
+CELP_DEF_SI celp_bool 
 _celp_str_eq_str(const celp_str_t *a, const celp_str_t *b)
 {
     return _celp_str_eq_raw(a->items, a->count, b->items, b->count);
 }
 
-CELP_DEF_SI bool 
+CELP_DEF_SI celp_bool 
 _celp_str_eq_cstr(const celp_str_t *a, celp_ccharp b)
 {
     return _celp_str_eq_raw(a->items, a->count, b, strlen(b));
@@ -1461,13 +1468,13 @@ typedef struct celp_strv_s {
     celp_usize count;
 } celp_strv_t;
 
-CELP_DEF_SI bool 
+CELP_DEF_SI celp_bool 
 _celp_strv_eq_strv(const celp_strv_t a, const celp_strv_t b)
 {
     return _celp_str_eq_raw(a.items, a.count, b.items, b.count);
 }
 
-CELP_DEF_SI bool 
+CELP_DEF_SI celp_bool 
 _celp_strv_eq_cstr(const celp_strv_t a, celp_ccharp b)
 {
     return _celp_str_eq_raw(a.items, a.count, b, strlen(b));
@@ -1527,7 +1534,7 @@ celp_arena_reset(celp_arena_t *arena)
 #ifdef CELP_TEST
 
 #define CELP_EXPECT(cond) \
-    do { \
+    CELP_STMT_START \
         celp_test_assertions++; \
         if (!(cond)) { \
             celp_test_result = CELP_TEST_RESULT_FAIL; \
@@ -1537,7 +1544,7 @@ celp_arena_reset(celp_arena_t *arena)
                      stderr, NULL, 0, \
                     "[FAILURE] ", "(%s)\n", #cond); \
         } \
-    } while(0)
+    CELP_STMT_END
 
 #define CELP_EXPECT_EQ(x, y)  CELP_EXPECT((x) == (y))
 #define CELP_EXPECT_NEQ(x, y) CELP_EXPECT((x) != (y))
@@ -1545,12 +1552,12 @@ celp_arena_reset(celp_arena_t *arena)
 
 /* forceful expect */
 #define CELP_EXPECTF(cond) \
-    do { \
+    CELP_STMT_START \
         CELP_EXPECT(cond); \
         if (celp_test_result == CELP_TEST_RESULT_FAIL) { \
             exit(1); \
         } \
-    } while(0)
+    CELP_STMT_END
 
 #define CELP_EXPECTF_EQ(x, y)  CELP_EXPECTF((x) == (y))
 #define CELP_EXPECTF_NEQ(x, y) CELP_EXPECTF((x) != (y))
@@ -1710,9 +1717,9 @@ static celp_profiler_t celp_profiler;
     _celp_da_append(&celp_profiler, &_celp_profile_##p, NULL); \
 
 #define CELP_PROFILE_PARENT_SET(p, par) \
-    do { \
+    CELP_STMT_START \
         _celp_profile_##p.parent = (par); \
-    } while(0)
+    CELP_STMT_END
 
 #define CELP_PROFILE_GET(name) \
     (&_celp_profile_##name)
@@ -1720,50 +1727,50 @@ static celp_profiler_t celp_profiler;
 #define CELP_PROFILE_PARENT(par) CELP_PROFILE_GET(par)
 
 #define CELP_PROFILE_START(p) \
-    do { \
+    CELP_STMT_START \
         _celp_profile_##p.stats.last = celp_time_now(); \
         _celp_profile_##p.stats.elapsed = 0; \
-    } while(0)
+    CELP_STMT_END
 
 #define CELP_PROFILE_ELAPSED(p) \
     _celp_profile_##p.stats.elapsed
 
 #define CELP_PROFILE_COUNT_ADD(p, k) \
-    do { \
+    CELP_STMT_START \
         _celp_map_increment(&_celp_count_map(p), #k, NULL); \
-    } while(0)
+    CELP_STMT_END
 
 #define CELP_PROFILE_COUNT_SET(p, k, v) \
-    do { \
+    CELP_STMT_START \
         _celp_map_insert(&_celp_count_map(p), #k, (v), NULL); \
-    } while(0)
+    CELP_STMT_END
 
 #define CELP_PROFILE_COUNT_GET(p, k) \
-    ({ \
+    CELP_EXPR_START \
         _celp_map_get(&_celp_count_map(p), #k, 0, NULL); \
-     })
+     CELP_EXPR_END
 
 #define CELP_PROFILE_TIME_SET(p, k, t, s) \
-    do { \
+    CELP_STMT_START \
         celp_profile_time_t _t = { \
             .time = (t), \
             .suffix = (s), \
         }; \
         _celp_map_insert(&_celp_time_map(p), #k, _t, NULL); \
-    } while(0)
+    CELP_STMT_END
 
 #define CELP_PROFILE_TIME_GET(p, k) \
-    ({ \
+    CELP_EXPR_START \
         celp_profile_time_t _t = _celp_map_get(&_celp_time_map(p), #k, 0, NULL); \
         \
         _t.time; \
-    })
+    CELP_EXPR_END
 
 #define CELP_PROFILE_END(p) \
-    do { \
+    CELP_STMT_START \
         _celp_profile_##p.stats.elapsed += celp_time_now() - \
                                            _celp_profile_##p.stats.last; \
-    } while(0)
+    CELP_STMT_END
 
 #define _CELP_PROFILE_MAX_TABS 16
 
@@ -1833,35 +1840,35 @@ _celp_profile_report(celp_profile_t *profile, celp_u8 depth)
     } celp_v2_t(T); 
 
 #define celp_v2_add(v1, v2) \
-({ \
+CELP_EXPR_START \
     typeof((v1)) _v_out = { \
         .x = (v1).x + (v2).x, \
         .y = (v1).y + (v2).y \
     }; \
     _v_out; \
-})
+CELP_EXPR_END
 
 #define celp_v2_sub(v1, v2) \
-({ \
+CELP_EXPR_START \
     typeof((v1)) _v_out = { \
         .x = (v1).x - (v2).x, \
         .y = (v1).y - (v2).y \
     }; \
     _v_out; \
-})
+CELP_EXPR_END
 
 #define celp_v2_dot(v1, v2)   (((v1).x * (v2).x) + ((v1).y * (v2).y))
 
 #define celp_v2_cross(v1, v2) (((v1).x * (v2).y) - ((v1).y * (v2).x))
 
 #define celp_v2_scale(v, s) \
-({ \
+CELP_EXPR_START \
     typeof((v)) _v_out = { \
         .x = (v).x * (s), \
         .y = (v).y * (s) \
     }; \
     _v_out; \
-})
+CELP_EXPR_END
 
 /* Vector3 */
 #define _v3(T) celp_v3_##T
@@ -1879,24 +1886,24 @@ _celp_profile_report(celp_profile_t *profile, celp_u8 depth)
 #define celp_v3f_str(v) "{ %f, %f, %f }", (v).x, (v).y, (v).z
 
 #define celp_v3_min(v1, v2) \
-({ \
+CELP_EXPR_START \
     typeof((v1)) _v_out = { \
         .x = CELP_MIN((v1).x, (v2).x), \
         .y = CELP_MIN((v1).y, (v2).y), \
         .z = CELP_MIN((v1).z, (v2).z), \
     }; \
     _v_out; \
- })
+ CELP_EXPR_END
 
 #define celp_v3_max(v1, v2) \
-({ \
+CELP_EXPR_START \
     typeof((v1)) _v_out = { \
         .x = CELP_MAX((v1).x, (v2).x), \
         .y = CELP_MAX((v1).y, (v2).y), \
         .z = CELP_MAX((v1).z, (v2).z), \
     }; \
     _v_out; \
- })
+ CELP_EXPR_END
 
 
 #define celp_v3_contains_neg(v) (v.x < 0 || v.y < 0 || v.z < 0)
@@ -1912,37 +1919,37 @@ _celp_profile_report(celp_profile_t *profile, celp_u8 depth)
      (v).z == 0)
 
 #define celp_v3_add(v1, v2) \
-({ \
+CELP_EXPR_START \
    typeof((v1)) _v_out = { \
        .x = (v1).x + (v2).x, \
        .y = (v1).y + (v2).y, \
        .z = (v1).z + (v2).z\
    }; \
    _v_out; \
-})
+CELP_EXPR_END
 
 #define celp_v3_sub(v1, v2) \
-({ \
+CELP_EXPR_START \
     typeof((v1)) _v_out = { \
         .x = (v1).x - (v2).x, \
         .y = (v1).y - (v2).y, \
         .z = (v1).z - (v2).z\
     }; \
     _v_out; \
-})
+CELP_EXPR_END
 
 #define celp_v3_mul(v1, v2) \
-({ \
+CELP_EXPR_START \
     typeof((v1)) _v_out = { \
         .x = (v1).x * (v2).x, \
         .y = (v1).y * (v2).y, \
         .z = (v1).z * (v2).z\
     }; \
     _v_out; \
-})
+CELP_EXPR_END
 
 #define celp_v3_div(v1, v2) \
-({ \
+CELP_EXPR_START \
     CELP_ASSERT(!celp_v3_contains_zero((v2))); \
     typeof((v1)) _v_out = { \
         .x = (v1).x / (v2).x, \
@@ -1950,62 +1957,62 @@ _celp_profile_report(celp_profile_t *profile, celp_u8 depth)
         .z = (v1).z / (v2).z\
     }; \
     _v_out; \
-})
+CELP_EXPR_END
 
 #define celp_v3_dot(v1, v2) \
-({ \
+CELP_EXPR_START \
     typeof((v1).x) _ret = ((v1).x * (v2).x) + \
                           ((v1).y * (v2).y) + \
                           ((v1).z * (v2).z);  \
     _ret; \
- })
+ CELP_EXPR_END
 
 #define celp_v3_scale(v, s) \
-({ \
+CELP_EXPR_START \
     typeof((v)) _v_out = { \
         .x = (v).x * (s), \
         .y = (v).y * (s), \
         .z = (v).z * (s) \
     }; \
     _v_out; \
-})
+CELP_EXPR_END
 
 #define celp_v3_cross(v1, v2) \
-({ \
+CELP_EXPR_START \
     typeof((v1)) _v_out = { \
         .x = ((v1).y * (v2).z) - ((v1).z * (v2).y), \
         .y = ((v1).z * (v2).x) - ((v1).x * (v2).z), \
         .z = ((v1).x * (v2).y) - ((v1).y * (v2).x) \
     }; \
     _v_out; \
-})
+CELP_EXPR_END
 
 #define celp_v3_len(v) \
     sqrtf(celp_v3_dot((v), (v)))
 
 #define celp_v3_norm(v) \
-({ \
+CELP_EXPR_START \
     typeof((v)) _v_out = {0}; \
     celp_f32 len = celp_v3_len((v));  \
     typeof((v)) _v_len = {len, len, len}; \
     _v_out = celp_v3_div((v), _v_len); \
     _v_out; \
-})
+CELP_EXPR_END
 
 #define celp_v3_dist_sq(v1, v2) \
-({ \
+CELP_EXPR_START \
      typeof((v1).x) _ret = (((v2).x - (v1).x) * ((v2).x - (v1).x) + \
                             ((v2).y - (v1).y) * ((v2).y - (v1).y) + \
                             ((v2).z - (v1).z) * ((v2).z - (v1).z));  \
      \
      _ret; \
-})
+CELP_EXPR_END
 
 #define celp_v3_dist(v1, v2) \
-({ \
+CELP_EXPR_START \
     typeof((v1).x) _ret = sqrtf(celp_v3_dist_sq((v1), (v2))); \
     _ret; \
- })
+ CELP_EXPR_END
 
 /* Vector4 */
 #define _v4(T) celp_v4_##T
@@ -2035,33 +2042,33 @@ _celp_profile_report(celp_profile_t *profile, celp_u8 depth)
      (v).w == 0)
 
 #define celp_v3_to_v4(v, T) \
-({ \
+CELP_EXPR_START \
     celp_v4_t(T) _v_out = {(v).x, (v).y, (v).z, 1}; \
     _v_out; \
-})
+CELP_EXPR_END
 
 #define celp_v4_norm(v) \
-({ \
+CELP_EXPR_START \
     CELP_ASSERT((v).w != 0); \
     typeof((v)) _v_out = {(v).x/(v).w, (v).y/(v).w, \
                           (v).z/(v).w, (v).w/(v).w}; \
     _v_out; \
-})
+CELP_EXPR_END
 
 #define celp_v4_to_v3(v, T) \
-({ \
+CELP_EXPR_START \
     celp_v3_t(T) _v_out = {(v).x, (v).y, (v).z}; \
     _v_out; \
-})
+CELP_EXPR_END
 
 #define celp_v4_dot(v1, v2) \
-({ \
+CELP_EXPR_START \
     typeof((v1).x) _out = (((v1).x*(v2).x) + \
                            ((v1).y*(v2).y) + \
                            ((v1).z*(v2).z) + \
                            ((v1).w*(v2).w)); \
     _out; \
-})
+CELP_EXPR_END
 
 /* Matrix4 */
 #define _m4(T) celp_m4_##T
@@ -2117,7 +2124,7 @@ _celp_profile_report(celp_profile_t *profile, celp_u8 depth)
 
 
 #define celp_m4_v4_mul(m, _v) \
-({ \
+CELP_EXPR_START \
     typeof((_v)) __v = (_v); \
     typeof(__v.x) _out[4] = {0}; \
     for (celp_u8 _row_idx = 0; _row_idx < 4; _row_idx++) { \
@@ -2128,10 +2135,10 @@ _celp_profile_report(celp_profile_t *profile, celp_u8 depth)
         _out[_row_idx] = celp_v4_dot(_row, __v); \
     } \
     (typeof(__v)){_out[0], _out[1], _out[2], _out[3]}; \
-})
+CELP_EXPR_END
 
 #define celp_m4_mul(m1, m2) \
-({ \
+CELP_EXPR_START \
     typeof((m1)) _out = {0}; \
     for (celp_u8 _i = 0; _i < 4; _i++) { \
         for (celp_u8 _j = 0; _j < 4; _j++) { \
@@ -2143,7 +2150,7 @@ _celp_profile_report(celp_profile_t *profile, celp_u8 depth)
         } \
     } \
     _out; \
-})
+CELP_EXPR_END
 
 #define celp_v4_trans(v, t) \
     celp_m4_v4_mul(celp_m4_trans((t)), (v))
@@ -2418,7 +2425,7 @@ _celp_str_append_n(celp_str_t *str,
     celp_da_append_n(str, c, n, _celp_err);
     _celp_propogate(str_append_n);
 
-    _celp_da_reserve(str, str->count + 1, NULL);
+    _celp_da_reserve(str, str->count + 1, _celp_err);
     _celp_propogate(str_append_n);
 
     str->items[str->count] = '\0';
@@ -2463,10 +2470,10 @@ _celp_str_file(celp_ccharp path, celp_err_t *err)
 
     celp_str_init(&str);
     _celp_da_reserve(&str, fsize + 1, _celp_err);
-    _celp_propogate(str_file);
+    _celp_propogate_clean(str_file);
 
     str.count = fread(str.items, 1, fsize, f);
-    _celp_require_clean(str.count < fsize,
+    _celp_require_clean(str.count == fsize,
                         CELP_ERR_FREAD,
                         str_file);
 
@@ -2530,6 +2537,8 @@ celp_strv_print(const celp_strv_t view)
 //if you dont want to keep writing celp :|
 #ifdef CELP_STRIP_PREFIX
     //TYPES
+    #define TRUE                    CELP_TRUE
+    #define FALSE                   CELP_FALSE
     #define f32                     celp_f32
     #define f64                     celp_f64 
     #define u8                      celp_u8 
@@ -2543,6 +2552,8 @@ celp_strv_print(const celp_strv_t view)
     #define usize                   celp_usize 
     #define isize                   celp_isize
     #define charp                   celp_charp
+    #define b8                      celp_bool
+    #define b32                     celp_b32
     //MISC
     #define COMP                    CELP_COMP 
     #define SWAP                    CELP_SWAP
