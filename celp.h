@@ -555,8 +555,7 @@ CELP_DEF void celp_log(celp_u8 level,
  *     celp_da_append(&dynamic, 4);
  *
  *     celp_err_t err;
- *     int popped = celp_da_pop(&dyamic, &err);
- *     if (err != CELP_ERR_OK) return;
+ *     int popped = celp_da_pop(&dyamic);
  *
  *     celp_da_foreach(&dynamic, item) {
  *         *item++;
@@ -751,16 +750,16 @@ CELP_DEF void celp_log(celp_u8 level,
  *     celp_ll_t(int) linked;
  *     celp_ll_init(&linked);
  *
- *     celp_ll_add(&linked, 5,  &err);
- *     celp_ll_add(&linked, 10, &err);
+ *     celp_ll_add(&linked, 5);
+ *     celp_ll_add(&linked, 10);
  *
- *     int last = celp_ll_get_last(&linked, &err);
+ *     int last = celp_ll_get_last(&linked);
  *
  *     celp_ll_foreach(&linked, _node) {
  *         _node->data++;
  *     }
  *
- *     celp_lln_t(int) node = celp_ll_get_at_index_node(&linked, 1, &err);
+ *     celp_lln_t(int) node = celp_ll_get_at_index_node(&linked, 1);
  */
 #define _lln(T) celp_lln_##T
 #define celp_lln_s(T) CELP_STRUCT(_lln(T))
