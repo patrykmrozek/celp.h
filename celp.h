@@ -284,7 +284,12 @@ celp_last_err_print(void)
         _celp_last_err.line = (_line); \
     CELP_STMT_END
 
-#define CELP_FNAME _celp_fname
+//internal naming aliases
+#define CELP_FNAME      _celp_fname
+#define CELP_RETURN_VAL _celp_return_val
+#define CELP_ERR        _celp_err
+#define CELP_OUT        _celp_out
+#define CELP_OUT_CLEAN  _celp_out_clean
 
 #define _celp_err_raise(err, err_code) \
     CELP_STMT_START \
@@ -318,12 +323,8 @@ celp_last_err_print(void)
  * the out label, though macros can't actually return anything obviously.
  */
 
-#define CELP_RETURN_VAL _celp_return_val
-
 #define _celp_clean_label(fname) celp_clean_##fname
 #define _celp_out_label(fname) celp_out_##fname
-
-#define CELP_ERR _celp_err
 
 #define _celp_err_init(err) \
     celp_err_t *_celp_err_in = (err); \
@@ -331,9 +332,6 @@ celp_last_err_print(void)
     celp_err_t *CELP_ERR = (_celp_err_in) ? _celp_err_in : \
                                             &_celp_err_local; \
     _celp_err_clear(CELP_ERR); \
-
-#define CELP_OUT       _celp_out
-#define CELP_OUT_CLEAN _celp_out_clean
 
 #define CELP_INIT(err, fname, ...) \
      __label__ CELP_OUT; \
@@ -655,14 +653,14 @@ CELP_DEF void celp_log(celp_u8 level,
     CELP_EXPR_START \
         CELP_INIT((err), da_last, _da_item_t((da))); \
         CELP_REQUIRE((da)->count > 0, CELP_ERR_EMPTY); \
-        CELP_RETURN((da)->items[(da)->count-1];); \
+        CELP_RETURN((da)->items[(da)->count-1]); \
      CELP_EXPR_END
 
 #define _celp_da_pop(da, err) \
     CELP_EXPR_START \
         CELP_INIT((err), da_pop, _da_item_t((da))); \
         CELP_REQUIRE((da)->count > 0, CELP_ERR_EMPTY); \
-        CELP_RETURN((da)->items[--(da)->count];); \
+        CELP_RETURN((da)->items[--(da)->count]); \
     CELP_EXPR_END
 
 #define _celp_da_remove(da, idx, err) \
