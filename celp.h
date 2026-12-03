@@ -109,8 +109,15 @@ typedef const char* celp_ccharp;
 #define CELP_MAX(a, b) (((a) > (b)) ? (a) : (b))
 #define CELP_MIN(a, b) (((a) < (b)) ? (a) : (b))
 
+#define CELP_CLAMP_MIN(x, min) ((x) < (min) ? (min) : (x))
+#define CELP_CLAMP_MAX(x, max) ((x) > (max) ? (max) : (x))
 #define CELP_CLAMP(x, min, max) \
-    (((x) > (max)) ? (max) : ((x) < (min)) ? (min) : (x))
+    ({ \
+        typeof((x)) _out; \
+        _out = CELP_CLAMP_MIN((x),  (min)); \
+        _out = CELP_CLAMP_MAX(_out, (max)); \
+        _out; \
+     }) 
 
 #define _CELP_CAT(a, b) a##b
 #define CELP_CAT(a, b) _CELP_CAT(a, b)
@@ -1642,10 +1649,10 @@ typedef struct celp_test_suite_s {
                 "[FAIL]" : "[PASS]"); \
     } \
     celp_log(0, CELP_LOG_INFO, \
-            "[REPORT] ", "RUNS: %d - ASSERTIONS: %d" \
-            " - PASSED: %d - FAILED: %d\n", \
-            celp_test_runs, celp_test_assertions, \
-            celp_test_passes, celp_test_fails); \
+            "[REPORT] ", "RUNS: %d - PASSED: %d - FAILED: %d" \
+            " - ASSERTIONS: %d\n", \
+            celp_test_runs, celp_test_passes, celp_test_fails, \
+            celp_test_assertions); \
 
 #define CELP_TEST_SUITE_DESTROY(s) \
     CELP_FREE(_celp_test_suite_##s); \
@@ -2689,6 +2696,7 @@ celp_strv_print(const celp_strv_t view)
     #define v3_add                  celp_v3_add
     #define v3_sub                  celp_v3_sub
     #define v3_mul                  celp_v3_mul
+    #define v3_div                  celp_v3_div
     #define v3_dot                  celp_v3_dot
     #define v3_scale                celp_v3_scale
     #define v3_cross                celp_v3_cross
