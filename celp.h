@@ -145,7 +145,8 @@ typedef const char* celp_ccharp;
 #define _CELP_CATTT(a, b, c) a##b##c
 #define CELP_CATTT(a, b, c) _CELP_CATTT(a, b, c)
 
-#define CELP_SUFFIX(prefix, suffix) CELP_CATTT(prefix, _, suffix)
+#define CELP_PREFIX(prefix, x) CELP_CATTT(prefix, _, x)
+#define CELP_SUFFIX(x, suffix) CELP_CATTT(x, _, suffix)
 
 #define CELP_STRUCT(prefix) CELP_SUFFIX(prefix, s)
 #define CELP_TYPE(prefix)   CELP_SUFFIX(prefix, t)
@@ -2534,6 +2535,7 @@ celp_strv_print(const celp_strv_t view)
     #define STRINGIFY_CASE          CELP_STRINGIFY_CASE
     #define CAT                     CELP_CAT
     #define CATTT                   CELP_CATTT
+    #define PREFIX                  CELP_PREFIX
     #define SUFFIX                  CELP_SUFFIX
     #define HASH                    CELP_HASH  
     #define MIN                     CELP_MIN
