@@ -136,15 +136,20 @@ typedef const char* celp_ccharp;
 #define CELP_CLAMP(x, min, max) \
     ((x) < (min) ? (min) : (x) > (max) ? (max) : (x))
 
+#define CELP_STRINGIFY(x) #x
+#define CELP_STRINGIFY_CASE(x) case (x): return CELP_STRINGIFY(x);
+
 #define _CELP_CAT(a, b) a##b
 #define CELP_CAT(a, b) _CELP_CAT(a, b)
 
 #define _CELP_CATTT(a, b, c) a##b##c
 #define CELP_CATTT(a, b, c) _CELP_CATTT(a, b, c)
 
-#define CELP_STRUCT(prefix) CELP_CAT(prefix, _s)
-#define CELP_TYPE(prefix)   CELP_CAT(prefix, _t)
-#define CELP_ENUM(prefix)   CELP_CAT(prefix, _e)
+#define CELP_SUFFIX(prefix, suffix) CELP_CATTT(prefix, _, suffix)
+
+#define CELP_STRUCT(prefix) CELP_SUFFIX(prefix, s)
+#define CELP_TYPE(prefix)   CELP_SUFFIX(prefix, t)
+#define CELP_ENUM(prefix)   CELP_SUFFIX(prefix, e)
 
 //djb2 hash alg
 #define CELP_HASH(buffer, buffer_size) \
@@ -210,19 +215,20 @@ CELP_DEF_SI celp_ccharp
 celp_err_to_str(celp_err_t err)
 {
     switch(err) {
-        case CELP_ERR_OK:      return "CELP_ERR_OK"; 
-        case CELP_ERR_TYPE:    return "CELP_ERR_TYPE"; 
-        case CELP_ERR_OOB:     return "CELP_ERR_OOB"; 
-        case CELP_ERR_ALLOC:   return "CELP_ERR_ALLOC"; 
-        case CELP_ERR_EMPTY:   return "CELP_ERR_EMPTY"; 
-        case CELP_ERR_ARG:     return "CELP_ERR_ARG"; 
-        case CELP_ERR_MISSING: return "CELP_ERR_MISSING"; 
-        case CELP_ERR_INVALID: return "CELP_ERR_INVALID"; 
-        case CELP_ERR_FOPEN:   return "CELP_ERR_FOPEN"; 
-        case CELP_ERR_FSEEK:   return "CELP_ERR_FSEEK"; 
-        case CELP_ERR_FTELL:   return "CELP_ERR_FTELL"; 
-        case CELP_ERR_FREAD:   return "CELP_ERR_FREAD"; 
-        default:               return "CELP_ERR_UNKNOWN";
+        CELP_STRINGIFY_CASE(CELP_ERR_OK);
+        CELP_STRINGIFY_CASE(CELP_ERR_TYPE);
+        CELP_STRINGIFY_CASE(CELP_ERR_OOB);
+        CELP_STRINGIFY_CASE(CELP_ERR_ALLOC);
+        CELP_STRINGIFY_CASE(CELP_ERR_EMPTY);
+        CELP_STRINGIFY_CASE(CELP_ERR_ARG);
+        CELP_STRINGIFY_CASE(CELP_ERR_MISSING);
+        CELP_STRINGIFY_CASE(CELP_ERR_INVALID);
+        CELP_STRINGIFY_CASE(CELP_ERR_UNKNOWN);
+        CELP_STRINGIFY_CASE(CELP_ERR_FOPEN);
+        CELP_STRINGIFY_CASE(CELP_ERR_FSEEK);
+        CELP_STRINGIFY_CASE(CELP_ERR_FTELL);
+        CELP_STRINGIFY_CASE(CELP_ERR_FREAD);
+        default: return CELP_STRINGIFY(CELP_ERR_UNKNOWN);
     }
 }
 
@@ -335,7 +341,7 @@ celp_last_err_print(void)
 
 #define CELP_INIT(err, fname, ...) \
      __label__ CELP_OUT; \
-     CELP_UNUSED celp_ccharp CELP_FNAME = #fname; \
+     CELP_UNUSED celp_ccharp CELP_FNAME = CELP_STRINGIFY(fname); \
      CELP_ERR_INIT((err)); \
      __VA_OPT__(__VA_ARGS__ CELP_RETURN_VAL = {0};)
 
@@ -565,7 +571,7 @@ CELP_DEF void celp_log(celp_u8 level,
  *
  * TODO: realloc when shrinking.
  */
-#define _da(T) celp_da_##T
+#define _da(T)       CELP_SUFFIX(celp_da, T)
 #define celp_da_s(T) CELP_STRUCT(_da(T))
 #define celp_da_t(T) CELP_TYPE(_da(T))
 
@@ -757,11 +763,11 @@ CELP_DEF void celp_log(celp_u8 level,
  *
  *     celp_lln_t(int) node = celp_ll_get_at_index_node(&linked, 1);
  */
-#define _lln(T) celp_lln_##T
+#define _lln(T)       CELP_SUFFIX(celp_lln, T)
 #define celp_lln_s(T) CELP_STRUCT(_lln(T))
 #define celp_lln_t(T) CELP_TYPE(_lln(T))
 
-#define _ll(T) celp_ll_##T
+#define _ll(T)        CELP_SUFFIX(celp_ll, T)
 #define celp_ll_s(T)  CELP_STRUCT(_ll(T))
 #define celp_ll_t(T)  CELP_TYPE(_ll(T))
 
@@ -1125,11 +1131,11 @@ CELP_DEF void celp_links_unlink(celp_links_t *links, celp_link_t *link);
  * TODO: realloc and rehash after certain size
  * TODO: update hashing func
  */
-#define _map(kT, vT) CELP_CATTT(CELP_CAT(celp_map_, kT), _, vT)
+#define _map(kT, vT)       CELP_SUFFIX(CELP_SUFFIX(celp_map, kT), vT)
 #define celp_map_t(kT, vT) CELP_TYPE(_map(kT, vT))
 #define celp_map_s(kT, vT) CELP_STRUCT(_map(kT, vT))
 
-#define _kv(kT, vT)  CELP_CATTT(CELP_CAT(celp_kv_, kT), _, vT) 
+#define _kv(kT, vT)        CELP_SUFFIX(CELP_SUFFIX(celp_kv, kT), vT) 
 #define celp_kv_t(kT, vT)  CELP_TYPE(_kv(kT, vT)) 
 #define celp_kv_s(kT, vT)  CELP_STRUCT(_kv(kT, vT)) 
 
@@ -1510,7 +1516,7 @@ celp_arena_reset(celp_arena_t *arena)
             celp_log(0, _CELP_LOG_ERROR, \
                      __FILE__, __FUNCTION__, __LINE__, \
                      stderr, NULL, 0, \
-                    "[FAILURE] ", "(%s)\n", #cond); \
+                    "[FAILURE] ", "(%s)\n", CELP_STRINGIFY(cond)); \
         } \
     CELP_STMT_END
 
@@ -1559,44 +1565,54 @@ typedef struct celp_test_suite_s {
     celp_links_t tests;
 } celp_test_suite_t;
 
-#define CELP_TESTCASE(t)      void _celp_testcase_##t(void)
-#define CELP_TEST_SETUP(s)    void _celp_test_setup_##s(void)
-#define CELP_TEST_TEARDOWN(t) void _celp_test_teardown_##t(void)
+//TODO: tidy up
+#define CELP_TESTCASE_NAME(x)        CELP_SUFFIX(_celp_testcase, x)
+#define CELP_TESTCASE_NAME_PRIV(x)   CELP_CAT(_, CELP_TESTCASE_NAME(x))
+#define CELP_TEST_SETUP_NAME(x)      CELP_SUFFIX(_celp_test_setup, x)
+#define CELP_TEST_TEARDOWN_NAME(x)   CELP_SUFFIX(_celp_test_teardown, x)
+#define CELP_TEST_SUITE_NAME(x)      CELP_SUFFIX(_celp_test_suite, x)
+#define CELP_TEST_SUITE_FUNC_NAME(x) CELP_SUFFIX(CELP_TEST_SUITE_NAME(x) ,func)
+
+#define CELP_TESTCASE(x)             void CELP_TESTCASE_NAME(x)(void)
+#define CELP_TEST_SETUP(x)           void CELP_TEST_SETUP_NAME(x)(void)
+#define CELP_TEST_TEARDOWN(x)        void CELP_TEST_TEARDOWN_NAME(x)(void)
+#define CELP_TEST_SUITE(x)           CELP_DEF_SI celp_test_suite_t*\
+                                     CELP_TEST_SUITE_FUNC_NAME(x)(void)
 
 #define CELP_TEST_SUITE_START(s) \
-    CELP_DEF_SI celp_test_suite_t \
-    *_celp_test_suite_##s##_func() { \
-        celp_test_suite_t *_celp_test_suite_##s = \
+    CELP_TEST_SUITE(s) { \
+        celp_test_suite_t *CELP_SUFFIX(_celp_test_suite,s) = \
             CELP_MALLOC(sizeof(celp_test_suite_t)); \
-        _celp_test_suite_##s->name = #s; \
-        _celp_test_suite_##s->setup = NULL; \
-        _celp_test_suite_##s->teardown = NULL; \
-        celp_links_init(&_celp_test_suite_##s->tests); \
+        CELP_TEST_SUITE_NAME(s)->name = CELP_STRINGIFY(s); \
+        CELP_TEST_SUITE_NAME(s)->setup = NULL; \
+        CELP_TEST_SUITE_NAME(s)->teardown = NULL; \
+        celp_links_init(&CELP_TEST_SUITE_NAME(s)->tests); \
         
 #define CELP_TEST_SUITE_ADD_SETUP(s, t) \
-        _celp_test_suite_##s->setup = &(_celp_test_setup_##t);
+        CELP_TEST_SUITE_NAME(s)->setup = &(CELP_TEST_SETUP_NAME(t));
 
 #define CELP_TEST_SUITE_ADD_TEARDOWN(s, t) \
-        _celp_test_suite_##s->teardown = &(_celp_test_teardown_##t);
+        CELP_TEST_SUITE_NAME(s)->teardown = &(CELP_TEST_TEARDOWN_NAME(t));
 
 #define CELP_TEST_SUITE_ADD_TEST(s, t) \
-        static celp_testcase_t _##t = {\
-            .name = #t, \
-            .testcase = &_celp_testcase_##t, \
+        static celp_testcase_t CELP_TESTCASE_NAME_PRIV(t) = {\
+            .name = CELP_STRINGIFY(t), \
+            .testcase = &CELP_TESTCASE_NAME(t), \
             .result = CELP_TEST_RESULT_PASS, \
         }; \
-        celp_links_add(&_celp_test_suite_##s->tests, &_##t.link);
+        celp_links_add(&CELP_TEST_SUITE_NAME(s)->tests, \
+                       &CELP_TESTCASE_NAME_PRIV(t).link);
 
 #define CELP_TEST_SUITE_END(s) \
-        return _celp_test_suite_##s; \
+        return CELP_TEST_SUITE_NAME(s); \
     }
 
 #define CELP_TEST_SUITE_RUN(s) \
-    celp_test_suite_t *_celp_test_suite_##s = \
-        _celp_test_suite_##s##_func(); \
-    if (_celp_test_suite_##s->setup) \
-        _celp_test_suite_##s->setup(); \
-    celp_links_foreach(&_celp_test_suite_##s->tests, _celp_test_link) { \
+    celp_test_suite_t *CELP_TEST_SUITE_NAME(s) = \
+        CELP_TEST_SUITE_FUNC_NAME(s)();\
+    if (CELP_TEST_SUITE_NAME(s)->setup) \
+        CELP_TEST_SUITE_NAME(s)->setup(); \
+    celp_links_foreach(&CELP_TEST_SUITE_NAME(s)->tests, _celp_test_link) { \
         celp_testcase_t *_celp_test = celp_link_part_of(_celp_test_link, \
                                                         celp_testcase_t, \
                                                         link); \
@@ -1607,13 +1623,13 @@ typedef struct celp_test_suite_s {
         (_celp_test->result==CELP_TEST_RESULT_FAIL) ? \
             celp_test_fails++ : celp_test_passes++; \
     } \
-    if (_celp_test_suite_##s->teardown) \
-        _celp_test_suite_##s->teardown(); \
+    if (CELP_TEST_SUITE_NAME(s)->teardown) \
+        CELP_TEST_SUITE_NAME(s)->teardown(); \
 
 #define CELP_TEST_SUITE_REPORT(s) \
     celp_log(0, CELP_LOG_INFO, \
-             "[TEST_SUITE] ", "%s", _celp_test_suite_##s->name); \
-    celp_links_foreach(&_celp_test_suite_##s->tests, _celp_test_link) { \
+             "[TEST_SUITE] ", "%s", CELP_TEST_SUITE_NAME(s)->name); \
+    celp_links_foreach(&CELP_TEST_SUITE_NAME(s)->tests, _celp_test_link) { \
         celp_testcase_t *_celp_test = celp_link_part_of(_celp_test_link, \
                                                         celp_testcase_t, \
                                                         link); \
@@ -1629,7 +1645,7 @@ typedef struct celp_test_suite_s {
             celp_test_assertions); \
 
 #define CELP_TEST_SUITE_DESTROY(s) \
-    CELP_FREE(_celp_test_suite_##s); \
+    CELP_FREE(CELP_TEST_SUITE_NAME(s)); \
 
 #endif //CELP_TEST
        
@@ -1669,24 +1685,26 @@ celp_da(celp_profile_p_t);
 #define celp_profiler_t celp_da_t(celp_profile_p_t)
 static celp_profiler_t celp_profiler;
 
+#define CELP_PROFILE_NAME(p) CELP_SUFFIX(_celp_profile, p);
+
 #define _celp_count_map(p) \
-    _celp_profile_##p.stats.count_map
+    CELP_PROFILE_NAME(p).stats.count_map
 
 #define _celp_time_map(p) \
-    _celp_profile_##p.stats.time_map
+    CELP_PROFILE_NAME(p).stats.time_map
 
 #define CELP_PROFILE_CREATE(p, par) \
-   static celp_profile_t _celp_profile_##p = { \
-        .name = #p, \
+   static celp_profile_t CELP_PROFILE_NAME(p) = { \
+        .name = CELP_STRINGIFY(p), \
         .parent = (par), \
     }; \
     _celp_map_init(&_celp_count_map(p), NULL); \
     _celp_map_init(&_celp_time_map(p), NULL); \
-    _celp_da_append(&celp_profiler, &_celp_profile_##p, NULL); \
+    _celp_da_append(&celp_profiler, &CELP_PROFILE_NAME(p), NULL); \
 
 #define CELP_PROFILE_PARENT_SET(p, par) \
     CELP_STMT_START \
-        _celp_profile_##p.parent = (par); \
+        CELP_PROFILE_NAME(p).parent = (par); \
     CELP_STMT_END
 
 #define CELP_PROFILE_GET(name) \
@@ -1696,26 +1714,26 @@ static celp_profiler_t celp_profiler;
 
 #define CELP_PROFILE_START(p) \
     CELP_STMT_START \
-        _celp_profile_##p.stats.last = celp_time_now(); \
-        _celp_profile_##p.stats.elapsed = 0; \
+        CELP_PROFILE_NAME(p).stats.last = celp_time_now(); \
+        CELP_PROFILE_NAME(p).stats.elapsed = 0; \
     CELP_STMT_END
 
 #define CELP_PROFILE_ELAPSED(p) \
-    _celp_profile_##p.stats.elapsed
+    CELP_PROFILE_NAME(p).stats.elapsed
 
 #define CELP_PROFILE_COUNT_ADD(p, k) \
     CELP_STMT_START \
-        _celp_map_increment(&_celp_count_map(p), #k, NULL); \
+        _celp_map_increment(&_celp_count_map(p), CELP_STRINGIFY(k), NULL); \
     CELP_STMT_END
 
 #define CELP_PROFILE_COUNT_SET(p, k, v) \
     CELP_STMT_START \
-        _celp_map_insert(&_celp_count_map(p), #k, (v), NULL); \
+        _celp_map_insert(&_celp_count_map(p), CELP_STRINGIFY(k), (v), NULL); \
     CELP_STMT_END
 
 #define CELP_PROFILE_COUNT_GET(p, k) \
     CELP_EXPR_START \
-        _celp_map_get(&_celp_count_map(p), #k, 0, NULL); \
+        _celp_map_get(&_celp_count_map(p), CELP_STRINGIFY(k), 0, NULL); \
      CELP_EXPR_END
 
 #define CELP_PROFILE_TIME_SET(p, k, t, s) \
@@ -1724,20 +1742,20 @@ static celp_profiler_t celp_profiler;
             .time = (t), \
             .suffix = (s), \
         }; \
-        _celp_map_insert(&_celp_time_map(p), #k, _t, NULL); \
+        _celp_map_insert(&_celp_time_map(p), CELP_STRINGIFY(k), _t, NULL); \
     CELP_STMT_END
 
 #define CELP_PROFILE_TIME_GET(p, k) \
     CELP_EXPR_START \
-        celp_profile_time_t _t = _celp_map_get(&_celp_time_map(p), #k, 0, NULL); \
+        celp_profile_time_t _t = _celp_map_get(&_celp_time_map(p), CELP_STRINGIFY(k), 0, NULL); \
         \
         _t.time; \
     CELP_EXPR_END
 
 #define CELP_PROFILE_END(p) \
     CELP_STMT_START \
-        _celp_profile_##p.stats.elapsed += celp_time_now() - \
-                                           _celp_profile_##p.stats.last; \
+        CELP_PROFILE_NAME(p).stats.elapsed += celp_time_now() - \
+                                           CELP_PROFILE_NAME(p).stats.last; \
     CELP_STMT_END
 
 #define _CELP_PROFILE_MAX_TABS 16
@@ -1775,7 +1793,7 @@ _celp_profile_report(celp_profile_t *profile, celp_u8 depth)
 }
 
 #define CELP_PROFILE_REPORT(p) \
-    _celp_profile_report(&_celp_profile_##p, 0)
+    _celp_profile_report(&CELP_PROFILE_NAME(p), 0)
 
 #define CELP_PROFILE_FREE(p) \
     _celp_da_free(&celp_profiler, NULL); \
@@ -1795,7 +1813,7 @@ _celp_profile_report(celp_profile_t *profile, celp_u8 depth)
 #endif
 
 /* Vector2 */
-#define _v2(T) celp_v2_##T
+#define _v2(T) CELP_SUFFIX(celp_v2, T)
 #define celp_v2_s(T) CELP_STRUCT(_v2(T))
 #define celp_v2_t(T) CELP_TYPE(_v2(T))
 
@@ -1839,7 +1857,7 @@ CELP_EXPR_START \
 CELP_EXPR_END
 
 /* Vector3 */
-#define _v3(T) celp_v3_##T
+#define _v3(T) CELP_SUFFIX(celp_v3, T)
 #define celp_v3_s(T) CELP_STRUCT(_v3(T))
 #define celp_v3_t(T) CELP_TYPE(_v3(T))
 
@@ -1983,7 +2001,7 @@ CELP_EXPR_START \
  CELP_EXPR_END
 
 /* Vector4 */
-#define _v4(T) celp_v4_##T
+#define _v4(T) CELP_SUFFIX(celp_v4, T);
 #define celp_v4_t(T) CELP_TYPE(_v4(T))
 #define celp_v4_s(T) CELP_STRUCT(_v4(T))
 
@@ -2039,7 +2057,7 @@ CELP_EXPR_START \
 CELP_EXPR_END
 
 /* Matrix4 */
-#define _m4(T) celp_m4_##T
+#define _m4(T) CELP_SUFFIX(celp_m4, T)
 #define celp_m4_s(T) CELP_STRUCT(_m4(T))
 #define celp_m4_t(T) CELP_TYPE(_m4(T))
 
@@ -2512,7 +2530,11 @@ celp_strv_print(const celp_strv_t view)
     //MISC
     #define COMP                    CELP_COMP 
     #define SWAP                    CELP_SWAP
+    #define STRINGIFY               CELP_STRINGIFY
+    #define STRINGIFY_CASE          CELP_STRINGIFY_CASE
     #define CAT                     CELP_CAT
+    #define CATTT                   CELP_CATTT
+    #define SUFFIX                  CELP_SUFFIX
     #define HASH                    CELP_HASH  
     #define MIN                     CELP_MIN
     #define MAX                     CELP_MAX
