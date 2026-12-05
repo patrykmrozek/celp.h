@@ -110,7 +110,7 @@ typedef const char* celp_ccharp;
 
 #define CELP_EXTENSION    __extension__
 #define CELP_MAYBE_UNUSED __attribute__((unused))
-#define CELP_UNUSED(x)    (void(x))
+#define CELP_UNUSED(x)    ((void)(x))
 
 #define CELP_STMT_START do {
 #define CELP_STMT_END   } while(0)
