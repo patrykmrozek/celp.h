@@ -108,8 +108,9 @@ typedef const char* celp_ccharp;
 #define CELP_OUT_CLEAN  _celp_out_clean
 #define CELP_LAST_ERR   _celp_last_err
 
-#define CELP_EXTENSION __extension__
-#define CELP_UNUSED    __attribute__((unused))
+#define CELP_EXTENSION    __extension__
+#define CELP_MAYBE_UNUSED __attribute__((unused))
+#define CELP_UNUSED(x)    (void(x))
 
 #define CELP_STMT_START do {
 #define CELP_STMT_END   } while(0)
@@ -150,8 +151,9 @@ typedef const char* celp_ccharp;
 #define _CELP_CATTT(a, b, c) a##b##c
 #define CELP_CATTT(a, b, c) _CELP_CATTT(a, b, c)
 
-#define CELP_PREFIX(prefix, x) CELP_CATTT(prefix, _, x)
-#define CELP_SUFFIX(x, suffix) CELP_CATTT(x, _, suffix)
+#define CELP_JOIN_WITH_UNDERSCORE(x, y) CELP_CATTT(x, _, y)
+#define CELP_PREFIX CELP_JOIN_WITH_UNDERSCORE
+#define CELP_SUFFIX CELP_JOIN_WITH_UNDERSCORE
 
 #define CELP_STRUCT(prefix) CELP_SUFFIX(prefix, s)
 #define CELP_TYPE(prefix)   CELP_SUFFIX(prefix, t)
@@ -315,7 +317,7 @@ celp_last_err_print(void)
 #define CELP_ERR_RAISE(err, err_code) \
     CELP_STMT_START \
         CELP_ERR_SET((err), (err_code)); \
-        CELP_UNUSED celp_ccharp _fname = \
+        CELP_MAYBE_UNUSED celp_ccharp _fname = \
             (CELP_FNAME) ? (CELP_FNAME) : __FILE__; \
         CELP_ERR_SET_LAST((err_code), __FILE__, _fname, __LINE__); \
     CELP_STMT_END
@@ -347,7 +349,7 @@ celp_last_err_print(void)
 
 #define CELP_INIT(err, fname, ...) \
      __label__ CELP_OUT; \
-     CELP_UNUSED celp_ccharp CELP_FNAME = CELP_STRINGIFY(fname); \
+     CELP_MAYBE_UNUSED celp_ccharp CELP_FNAME = CELP_STRINGIFY(fname); \
      CELP_ERR_INIT((err)); \
      __VA_OPT__(__VA_ARGS__ CELP_RETURN_VAL = {0};)
 
@@ -1683,12 +1685,12 @@ typedef enum celp_test_result_e {
     CELP_TEST_RESULT_FAIL,
 } celp_test_result_t;
 
-CELP_UNUSED static celp_test_result_t celp_test_result = CELP_TEST_RESULT_PASS;
-CELP_UNUSED static celp_test_result_t celp_test_result_worst = CELP_TEST_RESULT_PASS;
-CELP_UNUSED static celp_u32 celp_test_runs = 0;
-CELP_UNUSED static celp_u32 celp_test_passes = 0;
-CELP_UNUSED static celp_u32 celp_test_fails = 0;
-CELP_UNUSED static celp_u32 celp_test_assertions = 0;
+CELP_MAYBE_UNUSED static celp_test_result_t celp_test_result = CELP_TEST_RESULT_PASS;
+CELP_MAYBE_UNUSED static celp_test_result_t celp_test_result_worst = CELP_TEST_RESULT_PASS;
+CELP_MAYBE_UNUSED static celp_u32 celp_test_runs = 0;
+CELP_MAYBE_UNUSED static celp_u32 celp_test_passes = 0;
+CELP_MAYBE_UNUSED static celp_u32 celp_test_fails = 0;
+CELP_MAYBE_UNUSED static celp_u32 celp_test_assertions = 0;
 
 typedef struct celp_testcase_s {
     celp_charp name;
