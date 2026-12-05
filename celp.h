@@ -159,6 +159,8 @@ typedef const char* celp_ccharp;
 #define CELP_TYPE(prefix)   CELP_SUFFIX(prefix, t)
 #define CELP_ENUM(prefix)   CELP_SUFFIX(prefix, e)
 
+#define CELP_FFL __FILE__, __FUNCTION__, __LINE__
+
 //djb2 hash alg
 #define CELP_HASH(buffer, buffer_size) \
     CELP_EXPR_START \
@@ -317,7 +319,7 @@ celp_last_err_print(void)
 #define CELP_ERR_RAISE(err, err_code) \
     CELP_STMT_START \
         CELP_ERR_SET((err), (err_code)); \
-        CELP_MAYBE_UNUSED celp_ccharp _fname = \
+        celp_ccharp _fname = \
             (CELP_FNAME) ? (CELP_FNAME) : __FILE__; \
         CELP_ERR_SET_LAST((err_code), __FILE__, _fname, __LINE__); \
     CELP_STMT_END
@@ -454,10 +456,11 @@ celp_last_err_print(void)
  *     celp_log(0, CELP_LOG_ERROR, "[FAIL] ", "what is that: %d", y);
  *
  * Then, theres our highest level of abstraction macros, which fill out every 
- * field for the user, bar the fmt string and args. These can be called as
- * follows:
+ * field for the user, bar the fmt string and args, and priority where needed.
+ * These can be called as follows:
  *  
  *     CELP_INFO("Something!");
+ *     CELP_DEBUG(0, "This is an important debug!");
  *     CELP_ERROR("X incorrect value! %f", x);
  *
  * And finally an example using the function wihtout any wrappers:
@@ -465,8 +468,8 @@ celp_last_err_print(void)
  *     celp_charp name = "John";
  *     celp_u32 buffer_len = 256;
  *     char buffer[buffer_len];
- *     celp_log(0, CELP_LOG_NONE, __FILE__, __FUNCTION__, __LINE__,
- *              stdout, buffer, buffer_len, "[MY INFO] ", 
+ *     celp_log(0, CELP_LOG_NONE, CELP_FFL, stdout,
+ *              buffer, buffer_len, "[MY INFO] ", 
  *              "Hello my name is %s", name);
  */
 
@@ -478,16 +481,17 @@ typedef enum celp_log_e {
    _CELP_LOG_TRACE,
 } celp_log_t;
 
-#define CELP_LOG_INFO  (celp_log_t)_CELP_LOG_INFO,  NULL, NULL, 0, \
-                                   stdout, NULL, 0
-#define CELP_LOG_DEBUG (celp_log_t)_CELP_LOG_DEBUG, NULL, NULL, 0, \
-                                   stdout, NULL, 0
-#define CELP_LOG_ERROR (celp_log_t)_CELP_LOG_ERROR, \
-                                   __FILE__, __FUNCTION__, __LINE__, \
-                                   stderr, NULL, 0
-#define CELP_LOG_TRACE (celp_log_t)_CELP_LOG_TRACE, \
-                                   __FILE__, __FUNCTION__, __LINE__, \
-                                   stderr, NULL, 0
+#define CELP_LOG_INFO  \
+    (celp_log_t)_CELP_LOG_INFO,  NULL, NULL, 0, stdout, NULL, 0
+
+#define CELP_LOG_DEBUG \
+    (celp_log_t)_CELP_LOG_DEBUG, NULL, NULL, 0, stdout, NULL, 0
+
+#define CELP_LOG_ERROR \
+    (celp_log_t)_CELP_LOG_ERROR, CELP_FFL, stderr, NULL, 0
+
+#define CELP_LOG_TRACE \
+    (celp_log_t)_CELP_LOG_TRACE, CELP_FFL, stderr, NULL, 0
 
 CELP_DEF void celp_log(celp_u8 level,
                        celp_log_t log,
@@ -752,8 +756,8 @@ CELP_DEF void celp_log(celp_u8 level,
 
 #define celp_da_foreach(da, i) \
     for (_da_item_t((da))* (i) = (da)->items; \
-         (i) < (da)->items + (da)->count; \
-         (i)++)
+                           (i) < (da)->items + (da)->count; \
+                           (i)++)
 
 #define celp_da_free(da, ...) \
     _celp_da_free(\
@@ -1656,9 +1660,7 @@ celp_arena_reset(celp_arena_t *arena)
         if (!(cond)) { \
             celp_test_result = CELP_TEST_RESULT_FAIL; \
             celp_test_result_worst = CELP_TEST_RESULT_FAIL; \
-            celp_log(0, _CELP_LOG_ERROR, \
-                     __FILE__, __FUNCTION__, __LINE__, \
-                     stderr, NULL, 0, \
+            celp_log(0, _CELP_LOG_ERROR, CELP_FFL, stderr, NULL, 0, \
                     "[FAILURE] ", "(%s)\n", CELP_STRINGIFY(cond)); \
         } \
     CELP_STMT_END
