@@ -80,25 +80,26 @@
 #include <stdint.h>
 #include <time.h>
 
-#define CELP_TRUE  1
-#define CELP_FALSE 0
+#define CELP_TRUE   1
+#define CELP_FALSE  0
 
-#define celp_f32    float
-#define celp_f64    double
-#define celp_u8     uint8_t
-#define celp_u16    uint16_t
-#define celp_u32    uint32_t
-#define celp_u64    uint64_t
-#define celp_i8     int8_t
-#define celp_i16    int16_t
-#define celp_i32    int32_t
-#define celp_i64    int64_t
-#define celp_usize  size_t
-#define celp_isize  ssize_t
-#define celp_bool   celp_u8
-#define celp_b32    celp_u32
+typedef float       celp_f32;
+typedef double      celp_f64;
+typedef uint8_t     celp_u8;
+typedef uint16_t    celp_u16;
+typedef uint32_t    celp_u32;
+typedef uint64_t    celp_u64;
+typedef int8_t      celp_i8;
+typedef int16_t     celp_i16;
+typedef int32_t     celp_i32;
+typedef int64_t     celp_i64;
+typedef size_t      celp_usize;
+typedef ssize_t     celp_isize;
 typedef char*       celp_charp;
 typedef const char* celp_ccharp;
+#define celp_b8     celp_u8
+#define celp_b32    celp_u32
+#define celp_bool   celp_b8
 
 //internal naming aliases
 #define CELP_FNAME      _celp_fname
@@ -221,6 +222,10 @@ typedef enum celp_err_s {
     CELP_ERR_FREAD,
 } celp_err_t;
 
+
+#define CELP_OK(e)  ((e) == CELP_ERR_OK)
+#define CELP_NOK(e) ((e) != CELP_ERR_OK)
+
 CELP_DEF_SI celp_ccharp 
 celp_err_to_str(celp_err_t err)
 {
@@ -298,8 +303,7 @@ celp_last_err_print(void)
 #define CELP_ERR_SET(err, err_code) \
     (*(err) = (err_code))
 
-#define CELP_ERR_FAILED(err) \
-    (*(err) != CELP_ERR_OK)
+#define CELP_ERR_FAILED(err) CELP_NOK((*err))
 
 #define CELP_ERR_SET_LAST(_code, _file, _func, _line) \
     CELP_STMT_START \
@@ -2688,6 +2692,8 @@ celp_strv_print(const celp_strv_t view)
     #define CLAMP_MAX               CELP_CLAMP_MAX
     #define CLAMP                   CELP_CLAMP
     //ERRORS
+    #define OK                      CELP_OK
+    #define NOK                     CELP_NOK
     #define err_to_str              celp_err_to_str
     //celp_log
     #define log                     celp_log
