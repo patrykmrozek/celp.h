@@ -253,29 +253,29 @@ CELP_TESTCASE(llne_remove_node_invalid)
 
 CELP_TEST_SUITE_START(linked_list_noerr);
 {
-    CELP_TEST_SUITE_ADD_SETUP(linked_list_noerr, llne);
-    CELP_TEST_SUITE_ADD_TEARDOWN(linked_list_noerr, llne);
+    CELP_TEST_SUITE_ADD_SETUP(llne);
+    CELP_TEST_SUITE_ADD_TEARDOWN(llne);
 
-    CELP_TEST_SUITE_ADD_TEST(linked_list_noerr, llne_get_first_empty);
-    CELP_TEST_SUITE_ADD_TEST(linked_list_noerr, llne_get_last_empty);
-    CELP_TEST_SUITE_ADD_TEST(linked_list_noerr, llne_get_first_node_empty);
-    CELP_TEST_SUITE_ADD_TEST(linked_list_noerr, llne_remove_first_empty);
-    CELP_TEST_SUITE_ADD_TEST(linked_list_noerr, llne_remove_last_empty);
-    CELP_TEST_SUITE_ADD_TEST(linked_list_noerr, llne_add);
-    CELP_TEST_SUITE_ADD_TEST(linked_list_noerr, llne_foreach);
-    CELP_TEST_SUITE_ADD_TEST(linked_list_noerr, llne_get_first);
-    CELP_TEST_SUITE_ADD_TEST(linked_list_noerr, llne_get_first_node);
-    CELP_TEST_SUITE_ADD_TEST(linked_list_noerr, llne_get_last);
-    CELP_TEST_SUITE_ADD_TEST(linked_list_noerr, llne_get_last_node);
-    CELP_TEST_SUITE_ADD_TEST(linked_list_noerr, llne_add_after);
-    CELP_TEST_SUITE_ADD_TEST(linked_list_noerr, llne_remove_first);
-    CELP_TEST_SUITE_ADD_TEST(linked_list_noerr, llne_remove_last);
-    CELP_TEST_SUITE_ADD_TEST(linked_list_noerr, llne_get_at_index);
-    CELP_TEST_SUITE_ADD_TEST(linked_list_noerr, llne_get_at_index_invalid);
-    CELP_TEST_SUITE_ADD_TEST(linked_list_noerr, llne_remove_at_index);
-    CELP_TEST_SUITE_ADD_TEST(linked_list_noerr, llne_remove_at_index_invalid);
-    CELP_TEST_SUITE_ADD_TEST(linked_list_noerr, llne_remove_node);
-    CELP_TEST_SUITE_ADD_TEST(linked_list_noerr, llne_remove_node_invalid);
+    CELP_TEST_SUITE_ADD_TEST(llne_get_first_empty);
+    CELP_TEST_SUITE_ADD_TEST(llne_get_last_empty);
+    CELP_TEST_SUITE_ADD_TEST(llne_get_first_node_empty);
+    CELP_TEST_SUITE_ADD_TEST(llne_remove_first_empty);
+    CELP_TEST_SUITE_ADD_TEST(llne_remove_last_empty);
+    CELP_TEST_SUITE_ADD_TEST(llne_add);
+    CELP_TEST_SUITE_ADD_TEST(llne_foreach);
+    CELP_TEST_SUITE_ADD_TEST(llne_get_first);
+    CELP_TEST_SUITE_ADD_TEST(llne_get_first_node);
+    CELP_TEST_SUITE_ADD_TEST(llne_get_last);
+    CELP_TEST_SUITE_ADD_TEST(llne_get_last_node);
+    CELP_TEST_SUITE_ADD_TEST(llne_add_after);
+    CELP_TEST_SUITE_ADD_TEST(llne_remove_first);
+    CELP_TEST_SUITE_ADD_TEST(llne_remove_last);
+    CELP_TEST_SUITE_ADD_TEST(llne_get_at_index);
+    CELP_TEST_SUITE_ADD_TEST(llne_get_at_index_invalid);
+    CELP_TEST_SUITE_ADD_TEST(llne_remove_at_index);
+    CELP_TEST_SUITE_ADD_TEST(llne_remove_at_index_invalid);
+    CELP_TEST_SUITE_ADD_TEST(llne_remove_node);
+    CELP_TEST_SUITE_ADD_TEST(llne_remove_node_invalid);
 }
 CELP_TEST_SUITE_END(linked_list_noerr);
 

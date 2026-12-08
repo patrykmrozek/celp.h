@@ -18,7 +18,7 @@ CELP_TEST_TEARDOWN(str)
 
 CELP_TESTCASE(str)
 {
-    bool str_eq = celp_str_eq(&str, hello);
+    celp_bool str_eq = celp_str_eq(&str, hello);
     CELP_EXPECT(str_eq);
 }
 
@@ -87,16 +87,16 @@ CELP_TESTCASE(strv_slice)
 
 CELP_TEST_SUITE_START(string)
 {
-    CELP_TEST_SUITE_ADD_SETUP(string, str);
-    CELP_TEST_SUITE_ADD_TEARDOWN(string, str);
-    CELP_TEST_SUITE_ADD_TEST(string, str);
-    CELP_TEST_SUITE_ADD_TEST(string, str_append_n);
-    CELP_TEST_SUITE_ADD_TEST(string, str_append);
-    CELP_TEST_SUITE_ADD_TEST(string, str_file);
-    CELP_TEST_SUITE_ADD_TEST(string, strv_cstr_n);
-    CELP_TEST_SUITE_ADD_TEST(string, strv);
-    CELP_TEST_SUITE_ADD_TEST(string, strv_n);
-    CELP_TEST_SUITE_ADD_TEST(string, strv_slice);
+    CELP_TEST_SUITE_ADD_SETUP(str);
+    CELP_TEST_SUITE_ADD_TEARDOWN(str);
+    CELP_TEST_SUITE_ADD_TEST(str);
+    CELP_TEST_SUITE_ADD_TEST(str_append_n);
+    CELP_TEST_SUITE_ADD_TEST(str_append);
+    CELP_TEST_SUITE_ADD_TEST(str_file);
+    CELP_TEST_SUITE_ADD_TEST(strv_cstr_n);
+    CELP_TEST_SUITE_ADD_TEST(strv);
+    CELP_TEST_SUITE_ADD_TEST(strv_n);
+    CELP_TEST_SUITE_ADD_TEST(strv_slice);
 }
 CELP_TEST_SUITE_END(string);
 

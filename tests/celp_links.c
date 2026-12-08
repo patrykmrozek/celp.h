@@ -50,9 +50,9 @@ CELP_TESTCASE(links_foreach)
 
 CELP_TEST_SUITE_START(links)
 {
-    CELP_TEST_SUITE_ADD_SETUP(links, links);
-    CELP_TEST_SUITE_ADD_TEST(links, links_add);
-    CELP_TEST_SUITE_ADD_TEST(links, links_unlink);
+    CELP_TEST_SUITE_ADD_SETUP(links);
+    CELP_TEST_SUITE_ADD_TEST(links_add);
+    CELP_TEST_SUITE_ADD_TEST(links_unlink);
 }
 CELP_TEST_SUITE_END(links)
 

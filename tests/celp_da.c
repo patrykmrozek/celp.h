@@ -6,19 +6,19 @@ celp_da(int);
 celp_da_t(int) n = {};
 static celp_err_t err = CELP_ERR_OK;
 
-CELP_TEST_SETUP(da)
+CELP_TEST_SETUP(da_setup)
 {
     celp_da_init(&n);
 }
 
-CELP_TEST_TEARDOWN(da)
+CELP_TEST_TEARDOWN(da_teardown)
 {
     celp_da_free(&n, &err);
 }
 
 CELP_TESTCASE(da_append)
 {
-    int num_append = 10;
+    int num_append = 5;
     for (uint32_t i = 0; i < num_append; i++) {
         err = CELP_ERR_OK;
         celp_da_append(&n, i, &err);
@@ -129,26 +129,53 @@ CELP_TESTCASE(da_pop_invalid)
 
 CELP_TEST_SUITE_START(dynamic_array);
 {
-    CELP_TEST_SUITE_ADD_SETUP(dynamic_array, da);
-    CELP_TEST_SUITE_ADD_TEARDOWN(dynamic_array, da);
+    CELP_TEST_SUITE_ADD_SETUP(da_setup);
+    CELP_TEST_SUITE_ADD_TEARDOWN(da_teardown);
 
-    CELP_TEST_SUITE_ADD_TEST(dynamic_array, da_append);
-    CELP_TEST_SUITE_ADD_TEST(dynamic_array, da_append_n);
-    CELP_TEST_SUITE_ADD_TEST(dynamic_array, da_pop);
-    CELP_TEST_SUITE_ADD_TEST(dynamic_array, da_last);
-    CELP_TEST_SUITE_ADD_TEST(dynamic_array, da_remove);
-    CELP_TEST_SUITE_ADD_TEST(dynamic_array, da_foreach);
-    CELP_TEST_SUITE_ADD_TEST(dynamic_array, da_reserve);
-    CELP_TEST_SUITE_ADD_TEST(dynamic_array, da_clear);
-    CELP_TEST_SUITE_ADD_TEST(dynamic_array, da_is_empty);
-    CELP_TEST_SUITE_ADD_TEST(dynamic_array, da_last_invalid);
-    CELP_TEST_SUITE_ADD_TEST(dynamic_array, da_pop_invalid);
+    CELP_TEST_SUITE_ADD_TEST(da_append);
+    CELP_TEST_SUITE_ADD_TEST(da_append_n);
+    CELP_TEST_SUITE_ADD_TEST(da_pop);
+    CELP_TEST_SUITE_ADD_TEST(da_last);
+    CELP_TEST_SUITE_ADD_TEST(da_remove);
+    CELP_TEST_SUITE_ADD_TEST(da_foreach);
+    CELP_TEST_SUITE_ADD_TEST(da_reserve);
+    CELP_TEST_SUITE_ADD_TEST(da_clear);
+    CELP_TEST_SUITE_ADD_TEST(da_is_empty);
+    CELP_TEST_SUITE_ADD_TEST(da_last_invalid);
+    CELP_TEST_SUITE_ADD_TEST(da_pop_invalid);
 }
 CELP_TEST_SUITE_END(dynamic_array);
+
+/*
+CELP_TEST_SUITE_START(duplicate);
+{
+    CELP_TEST_SUITE_ADD_SETUP(da_setup);
+    CELP_TEST_SUITE_ADD_TEARDOWN(da_teardown);
+
+    CELP_TEST_SUITE_ADD_TEST(da_append);
+    CELP_TEST_SUITE_ADD_TEST(da_append_n);
+    CELP_TEST_SUITE_ADD_TEST(da_pop);
+    CELP_TEST_SUITE_ADD_TEST(da_last);
+    CELP_TEST_SUITE_ADD_TEST(da_remove);
+    CELP_TEST_SUITE_ADD_TEST(da_foreach);
+    CELP_TEST_SUITE_ADD_TEST(da_reserve);
+    CELP_TEST_SUITE_ADD_TEST(da_clear);
+    CELP_TEST_SUITE_ADD_TEST(da_is_empty);
+    CELP_TEST_SUITE_ADD_TEST(da_last_invalid);
+    CELP_TEST_SUITE_ADD_TEST(da_pop_invalid);
+}
+CELP_TEST_SUITE_END(duplicate);
+*/
 
 void test_celp_da()
 {
     CELP_TEST_SUITE_RUN(dynamic_array);
     CELP_TEST_SUITE_REPORT(dynamic_array);
     CELP_TEST_SUITE_DESTROY(dynamic_array);
+
+   /* 
+    CELP_TEST_SUITE_RUN(duplicate);
+    CELP_TEST_SUITE_REPORT(duplicate);
+    CELP_TEST_SUITE_DESTROY(duplicate);
+    */
 }

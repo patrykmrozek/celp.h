@@ -8,6 +8,9 @@ celp_v2(int);
 celp_v3(int);
 #define v3i celp_v3_t(int)
 
+celp_v2(celp_u32);
+#define v2u celp_v2_t(celp_u32)
+
 void test_celp_math() {
     CELP_DEBUG(1, "MATH");
 
@@ -83,4 +86,10 @@ void test_celp_math() {
         c1.x, c1.y, c1.z,
         c2.x, c2.y, c2.z,
         cr.x, cr.y, cr.z);
+
+    v2u vu = (v2u){1, 2};
+    printf("%d %d\n", vu.x, vu.y);
+    for (int i = 0; i < 2; i++) {
+        printf("%d\n", vu.vs[i]);
+    }
 }
