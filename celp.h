@@ -828,16 +828,13 @@ CELP_DEF void celp_log(celp_u8 level,
 
 #define _celp_ll_create_node(ll, x, p, n, err) \
     CELP_EXPR_START \
-        CELP_ERR_CLEAR((err)); \
+        CELP_INIT((err), ll_create_node, _lln_t((ll))); \
         _lln_t((ll)) _node = CELP_MALLOC(sizeof(*((ll)->head))); \
-        if (!_node) {\
-            CELP_ERR_RAISE((err), CELP_ERR_ALLOC); \
-        } else { \
-            _node->data = (x); \
-            _node->prev = (p); \
-            _node->next = (n); \
-        } \
-        _node; \
+        CELP_REQUIRE(_node, CELP_ERR_ALLOC); \
+        _node->data = (x); \
+        _node->prev = (p); \
+        _node->next = (n); \
+        CELP_RETURN(_node); \
     CELP_EXPR_END
 
 #define _celp_ll_reset(ll) \
@@ -904,42 +901,26 @@ CELP_DEF void celp_log(celp_u8 level,
         CELP_RETURN((ll)->tail->prev); \
     CELP_EXPR_END
 
-#define _celp_ll_get_node_at(ll, i, out, err) \
-    CELP_STMT_START \
-        *(out) = NULL; \
-        CELP_ERR_CLEAR((err)); \
+#define _celp_ll_get_at_index_node(ll, i, err) \
+    CELP_EXPR_START \
+        CELP_INIT((err), ll_get_at_index_node, _lln_t((ll))); \
+        CELP_REQUIRE((i) < (ll)->count, CELP_ERR_OOB); \
         \
-        if ((i) >= (ll)->count) { \
-            CELP_ERR_RAISE((err), CELP_ERR_OOB); \
-            break; \
-        } \
         _lln_t((ll)) _curr = (ll)->head->next; \
-        for (celp_usize _i = 0; _i < (i); _i++) { \
+        for (celp_usize _i = 0; _i < (i); _i++) \
             _curr = _curr->next; \
-        } \
-        *(out) = _curr; \
-     CELP_STMT_END
+        \
+        CELP_RETURN(_curr); \
+     CELP_EXPR_END
 
 #define _celp_ll_get_at_index(ll, i, err) \
     CELP_EXPR_START \
         CELP_INIT((err), ll_get_at_index, _lln_data_t((ll))); \
-        _lln_t((ll)) _node = NULL; \
         \
-        _celp_ll_get_node_at((ll), (i), &_node, CELP_ERR); \
+        _lln_t((ll)) _node = _celp_ll_get_at_index_node((ll), (i), CELP_ERR); \
         CELP_PROPOGATE(); \
         \
         CELP_RETURN(_node->data); \
-     CELP_EXPR_END
-
-#define _celp_ll_get_at_index_node(ll, i, err) \
-    CELP_EXPR_START \
-        CELP_INIT((err), ll_get_at_index_node, _lln_t((ll))); \
-        \
-        _lln_t((ll)) _node = NULL; \
-        _celp_ll_get_node_at((ll), (i), &_node, CELP_ERR); \
-        CELP_PROPOGATE(); \
-        \
-        CELP_RETURN(_node); \
      CELP_EXPR_END
 
 #define _celp_ll_add_after(ll, x, n, err) \
@@ -1290,13 +1271,10 @@ celp_links_unlink(
 /*returns the hashed bucket, and whether or not the key was found */
 #define _celp_map_find_k(map, k, hash, out, err) \
     CELP_STMT_START \
-        CELP_ERR_CLEAR((err)); \
+        CELP_INIT((err), map_find_k); \
         \
         *(out) = NULL; \
-        if ((map)->buckets.count == 0) { \
-            CELP_ERR_RAISE((err), CELP_ERR_ARG); \
-            break; \
-        } \
+        CELP_REQUIRE((map)->buckets.count > 0, CELP_ERR_OOB); \
         /* celp_bool _found = CELP_FALSE; */ \
         _celp_ll_foreach(&(map)->buckets.items[(hash)], _bucket) {\
             if (CELP_COMP(_bucket->data.key, (k)) == 0) { \
@@ -1307,6 +1285,7 @@ celp_links_unlink(
         } \
         /* maybe should make a CELP_WARN for this sort of stuff */ \
         /* if (!_found) CELP_TRACE(0, "didnt find the node within the bucket..."); */ \
+        CELP_END(); \
     CELP_STMT_END
 
 #define _celp_map_insert(map, k, v, err) \
