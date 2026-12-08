@@ -15,21 +15,33 @@ int celp_profile_arena(const celp_usize iterations,
         {
             for (celp_u32 i = 0; i < iterations; i++) {
                 (void)celp_arena_alloc(arena, sizeof(celp_u8));
-                CELP_PROFILE_COUNT_ADD(arena_alloc, allocations);
             }
         }
         CELP_PROFILE_END(arena_alloc);
+        CELP_PROFILE_TIME_SET(arena_alloc,
+                              elapsed,
+                              CELP_TIME_TO_S(CELP_PROFILE_ELAPSED(arena_alloc)),
+                              CELP_PROFILE_TIME_S);
 
         CELP_PROFILE_START(arena_free);
         {
             celp_arena_free(arena);
-            CELP_PROFILE_COUNT_ADD(arena_free, frees);
         }
         CELP_PROFILE_END(arena_free);
+        CELP_PROFILE_TIME_SET(arena_free,
+                              elapsed,
+                              CELP_TIME_TO_S(CELP_PROFILE_ELAPSED(arena_free)),
+                              CELP_PROFILE_TIME_S);
+
+
     }
     CELP_PROFILE_END(arena);
+    CELP_PROFILE_TIME_SET(arena,
+                          elapsed,
+                          CELP_TIME_TO_S(CELP_PROFILE_ELAPSED(arena)),
+                          CELP_PROFILE_TIME_S);
     CELP_PROFILE_REPORT(arena);
 
-    CELP_PROFILE_FREE();
+    CELP_PROFILE_FREE(arena);
     return 0;
 }
