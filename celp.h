@@ -1839,7 +1839,7 @@ celp_da(celp_profile_p_t);
 #define celp_profiler_t celp_da_t(celp_profile_p_t)
 CELP_PRIVATE celp_profiler_t celp_profiler;
 
-#define CELP_PROFILE_NAME(p) CELP_SUFFIX(_celp_profile, p);
+#define CELP_PROFILE_NAME(p) CELP_SUFFIX(_celp_profile, p)
 
 #define _celp_count_map(p) \
     CELP_PROFILE_NAME(p).stats.count_map
