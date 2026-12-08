@@ -1716,7 +1716,7 @@ typedef struct celp_test_suite_s {
     celp_links_t tests;
 } celp_test_suite_t;
 
-CELP_PRIVATE celp_test_suite_t *celp_test_suite_curr;
+CELP_MAYBE_UNUSED CELP_PRIVATE celp_test_suite_t *celp_test_suite_curr;
 
 #define CELP_TESTCASE_NAME(x)        CELP_SUFFIX(_celp_testcase, x)
 #define CELP_TESTCASE_NAME_PRIV(x)   CELP_CAT(_, CELP_TESTCASE_NAME(x))
