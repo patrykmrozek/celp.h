@@ -38,6 +38,10 @@
 #ifndef _CELP_H
 #define _CELP_H
 
+#if !defined(__GNUC__)
+#    error "celp.h needs GNU C compatible compiler"
+#endif
+
 #define CELP_PRIVATE static
 #define CELP_INLINE  inline
 
@@ -46,7 +50,7 @@
 #endif //CELP_DEF
 
 #ifndef CELP_DEF_SI
-#define CELP_DEF_SI CELP_PRIVATE inline
+#define CELP_DEF_SI CELP_PRIVATE CELP_INLINE
 #endif //CELP_DEF_SI
 
 #ifndef CELP_ASSERT
@@ -82,6 +86,14 @@
 #include <stdbool.h>
 #include <stdint.h>
 #include <time.h>
+
+#if defined(__STDC_VERSION__) && __STDC_VERSION__ > 201710L
+#    define CELP_TYPEOF typeof
+#    define CELP_AUTO   auto 
+#else
+#    define CELP_TYPEOF __typeof__
+#    define CELP_AUTO   __auto_type 
+#endif 
 
 #define CELP_TRUE   1
 #define CELP_FALSE  0
@@ -128,7 +140,7 @@ typedef const char* celp_ccharp;
 
 #define CELP_SWAP(a, b) \
     CELP_STMT_START \
-        typeof((a)) _tmp = (a); \
+        CELP_TYPEOF((a)) _tmp = (a); \
         (a) = (b); \
         (b) = _tmp; \
     CELP_STMT_END
@@ -603,8 +615,8 @@ CELP_DEF void celp_log(celp_u8 level,
 
 #define CELP_DA_INITIAL_CAPACITY 256
 
-#define _da_items_t(da) typeof((da)->items)
-#define _da_item_t(da)  typeof(*(da)->items)
+#define _da_items_t(da) CELP_TYPEOF((da)->items)
+#define _da_item_t(da)  CELP_TYPEOF(*(da)->items)
 
 #define _celp_da_clear(da) \
     CELP_STMT_START \
@@ -823,8 +835,8 @@ CELP_DEF void celp_log(celp_u8 level,
         celp_usize count; \
     } celp_ll_t(T);
 
-#define _lln_t(ll)      typeof((ll)->head)
-#define _lln_data_t(ll) typeof((ll)->head->data)
+#define _lln_t(ll)      CELP_TYPEOF((ll)->head)
+#define _lln_data_t(ll) CELP_TYPEOF((ll)->head->data)
 
 #define _celp_ll_create_node(ll, x, p, n, err) \
     CELP_EXPR_START \
@@ -979,7 +991,7 @@ CELP_DEF void celp_log(celp_u8 level,
         CELP_INIT((err), ll_remove_last, _lln_data_t((ll))); \
         CELP_REQUIRE((ll)->count > 0, CELP_ERR_EMPTY); \
         \
-        typeof((ll)->tail) _to_remove = (ll)->tail->prev; \
+        CELP_TYPEOF((ll)->tail) _to_remove = (ll)->tail->prev; \
         CELP_RETURN_VAL = _to_remove->data; \
         (ll)->tail->prev->prev->next = (ll)->tail; \
         (ll)->tail->prev = (ll)->tail->prev->prev; \
@@ -1219,11 +1231,11 @@ celp_links_unlink(
 
 #define CELP_MAP_INITIAL_CAPACITY 64
 
-#define _map_bucket_t(map)      typeof(*(map)->buckets.items) //ll
-#define _map_bucket_node_t(map) typeof((map)->buckets.items[0].head) //lln
-#define _map_kv_t(map)          typeof((map)->buckets.items[_h].head->data)
-#define _map_k_t(map)           typeof((map)->buckets.items[0].head->data.key)
-#define _map_v_t(map)           typeof((map)->buckets.items[0].head->data.value)
+#define _map_bucket_t(map)      CELP_TYPEOF(*(map)->buckets.items) //ll
+#define _map_bucket_node_t(map) CELP_TYPEOF((map)->buckets.items[0].head) //lln
+#define _map_kv_t(map)          CELP_TYPEOF((map)->buckets.items[_h].head->data)
+#define _map_k_t(map)           CELP_TYPEOF((map)->buckets.items[0].head->data.key)
+#define _map_v_t(map)           CELP_TYPEOF((map)->buckets.items[0].head->data.value)
 
 #define _celp_map_clear(map) \
     CELP_STMT_START\
@@ -1354,7 +1366,7 @@ celp_links_unlink(
 
 #define _celp_map_get(map, k, dval, err) \
     CELP_EXPR_START \
-        CELP_INIT((err), map_get, typeof((dval))); \
+        CELP_INIT((err), map_get, CELP_TYPEOF((dval))); \
         \
         _map_k_t((map)) _k = (k); \
         celp_u32 _h = _celp_map_get_hash((map), _k); \
@@ -1961,7 +1973,7 @@ _celp_profile_report(celp_profile_t *profile,
 
 #define celp_v2_add(v1, v2) \
 CELP_EXPR_START \
-    typeof((v1)) _v_out = { \
+    CELP_TYPEOF((v1)) _v_out = { \
         .x = (v1).x + (v2).x, \
         .y = (v1).y + (v2).y \
     }; \
@@ -1970,7 +1982,7 @@ CELP_EXPR_END
 
 #define celp_v2_sub(v1, v2) \
 CELP_EXPR_START \
-    typeof((v1)) _v_out = { \
+    CELP_TYPEOF((v1)) _v_out = { \
         .x = (v1).x - (v2).x, \
         .y = (v1).y - (v2).y \
     }; \
@@ -1983,7 +1995,7 @@ CELP_EXPR_END
 
 #define celp_v2_scale(v, s) \
 CELP_EXPR_START \
-    typeof((v)) _v_out = { \
+    CELP_TYPEOF((v)) _v_out = { \
         .x = (v).x * (s), \
         .y = (v).y * (s) \
     }; \
@@ -2007,7 +2019,7 @@ CELP_EXPR_END
 
 #define celp_v3_min(v1, v2) \
 CELP_EXPR_START \
-    typeof((v1)) _v_out = { \
+    CELP_TYPEOF((v1)) _v_out = { \
         .x = CELP_MIN((v1).x, (v2).x), \
         .y = CELP_MIN((v1).y, (v2).y), \
         .z = CELP_MIN((v1).z, (v2).z), \
@@ -2017,7 +2029,7 @@ CELP_EXPR_START \
 
 #define celp_v3_max(v1, v2) \
 CELP_EXPR_START \
-    typeof((v1)) _v_out = { \
+    CELP_TYPEOF((v1)) _v_out = { \
         .x = CELP_MAX((v1).x, (v2).x), \
         .y = CELP_MAX((v1).y, (v2).y), \
         .z = CELP_MAX((v1).z, (v2).z), \
@@ -2040,7 +2052,7 @@ CELP_EXPR_START \
 
 #define celp_v3_add(v1, v2) \
 CELP_EXPR_START \
-   typeof((v1)) _v_out = { \
+   CELP_TYPEOF((v1)) _v_out = { \
        .x = (v1).x + (v2).x, \
        .y = (v1).y + (v2).y, \
        .z = (v1).z + (v2).z\
@@ -2050,7 +2062,7 @@ CELP_EXPR_END
 
 #define celp_v3_sub(v1, v2) \
 CELP_EXPR_START \
-    typeof((v1)) _v_out = { \
+    CELP_TYPEOF((v1)) _v_out = { \
         .x = (v1).x - (v2).x, \
         .y = (v1).y - (v2).y, \
         .z = (v1).z - (v2).z\
@@ -2060,7 +2072,7 @@ CELP_EXPR_END
 
 #define celp_v3_mul(v1, v2) \
 CELP_EXPR_START \
-    typeof((v1)) _v_out = { \
+    CELP_TYPEOF((v1)) _v_out = { \
         .x = (v1).x * (v2).x, \
         .y = (v1).y * (v2).y, \
         .z = (v1).z * (v2).z\
@@ -2071,7 +2083,7 @@ CELP_EXPR_END
 #define celp_v3_div(v1, v2) \
 CELP_EXPR_START \
     CELP_ASSERT(!celp_v3_contains_zero((v2))); \
-    typeof((v1)) _v_out = { \
+    CELP_TYPEOF((v1)) _v_out = { \
         .x = (v1).x / (v2).x, \
         .y = (v1).y / (v2).y, \
         .z = (v1).z / (v2).z\
@@ -2081,7 +2093,7 @@ CELP_EXPR_END
 
 #define celp_v3_dot(v1, v2) \
 CELP_EXPR_START \
-    typeof((v1).x) _ret = ((v1).x * (v2).x) + \
+    CELP_TYPEOF((v1).x) _ret = ((v1).x * (v2).x) + \
                           ((v1).y * (v2).y) + \
                           ((v1).z * (v2).z);  \
     _ret; \
@@ -2089,7 +2101,7 @@ CELP_EXPR_START \
 
 #define celp_v3_scale(v, s) \
 CELP_EXPR_START \
-    typeof((v)) _v_out = { \
+    CELP_TYPEOF((v)) _v_out = { \
         .x = (v).x * (s), \
         .y = (v).y * (s), \
         .z = (v).z * (s) \
@@ -2099,7 +2111,7 @@ CELP_EXPR_END
 
 #define celp_v3_cross(v1, v2) \
 CELP_EXPR_START \
-    typeof((v1)) _v_out = { \
+    CELP_TYPEOF((v1)) _v_out = { \
         .x = ((v1).y * (v2).z) - ((v1).z * (v2).y), \
         .y = ((v1).z * (v2).x) - ((v1).x * (v2).z), \
         .z = ((v1).x * (v2).y) - ((v1).y * (v2).x) \
@@ -2112,16 +2124,16 @@ CELP_EXPR_END
 
 #define celp_v3_norm(v) \
 CELP_EXPR_START \
-    typeof((v)) _v_out = {0}; \
+    CELP_TYPEOF((v)) _v_out = {0}; \
     celp_f32 len = celp_v3_len((v));  \
-    typeof((v)) _v_len = {len, len, len}; \
+    CELP_TYPEOF((v)) _v_len = {len, len, len}; \
     _v_out = celp_v3_div((v), _v_len); \
     _v_out; \
 CELP_EXPR_END
 
 #define celp_v3_dist_sq(v1, v2) \
 CELP_EXPR_START \
-     typeof((v1).x) _ret = (((v2).x - (v1).x) * ((v2).x - (v1).x) + \
+     CELP_TYPEOF((v1).x) _ret = (((v2).x - (v1).x) * ((v2).x - (v1).x) + \
                             ((v2).y - (v1).y) * ((v2).y - (v1).y) + \
                             ((v2).z - (v1).z) * ((v2).z - (v1).z));  \
      \
@@ -2130,7 +2142,7 @@ CELP_EXPR_END
 
 #define celp_v3_dist(v1, v2) \
 CELP_EXPR_START \
-    typeof((v1).x) _ret = sqrtf(celp_v3_dist_sq((v1), (v2))); \
+    CELP_TYPEOF((v1).x) _ret = sqrtf(celp_v3_dist_sq((v1), (v2))); \
     _ret; \
  CELP_EXPR_END
 
@@ -2170,7 +2182,7 @@ CELP_EXPR_END
 #define celp_v4_norm(v) \
 CELP_EXPR_START \
     CELP_ASSERT((v).w != 0); \
-    typeof((v)) _v_out = {(v).x/(v).w, (v).y/(v).w, \
+    CELP_TYPEOF((v)) _v_out = {(v).x/(v).w, (v).y/(v).w, \
                           (v).z/(v).w, (v).w/(v).w}; \
     _v_out; \
 CELP_EXPR_END
@@ -2183,7 +2195,7 @@ CELP_EXPR_END
 
 #define celp_v4_dot(v1, v2) \
 CELP_EXPR_START \
-    typeof((v1).x) _out = (((v1).x*(v2).x) + \
+    CELP_TYPEOF((v1).x) _out = (((v1).x*(v2).x) + \
                            ((v1).y*(v2).y) + \
                            ((v1).z*(v2).z) + \
                            ((v1).w*(v2).w)); \
@@ -2245,24 +2257,24 @@ CELP_EXPR_END
 
 #define celp_m4_v4_mul(m, _v) \
 CELP_EXPR_START \
-    typeof((_v)) __v = (_v); \
-    typeof(__v.x) _out[4] = {0}; \
+    CELP_TYPEOF((_v)) __v = (_v); \
+    CELP_TYPEOF(__v.x) _out[4] = {0}; \
     for (celp_u8 _row_idx = 0; _row_idx < 4; _row_idx++) { \
-        typeof(__v) _row = {(m).v[_row_idx][0],  \
+        CELP_TYPEOF(__v) _row = {(m).v[_row_idx][0],  \
                             (m).v[_row_idx][1],  \
                             (m).v[_row_idx][2],  \
                             (m).v[_row_idx][3]}; \
         _out[_row_idx] = celp_v4_dot(_row, __v); \
     } \
-    (typeof(__v)){_out[0], _out[1], _out[2], _out[3]}; \
+    (CELP_TYPEOF(__v)){_out[0], _out[1], _out[2], _out[3]}; \
 CELP_EXPR_END
 
 #define celp_m4_mul(m1, m2) \
 CELP_EXPR_START \
-    typeof((m1)) _out = {0}; \
+    CELP_TYPEOF((m1)) _out = {0}; \
     for (celp_u8 _i = 0; _i < 4; _i++) { \
         for (celp_u8 _j = 0; _j < 4; _j++) { \
-        typeof((m1).v[0][0]) _sum = 0; \
+        CELP_TYPEOF((m1).v[0][0]) _sum = 0; \
         for (celp_u8 _k = 0; _k < 4; _k++) { \
             _sum += (m1).v[_i][_k] * (m2).v[_k][_j]; \
         } \
@@ -2276,7 +2288,7 @@ CELP_EXPR_END
     celp_m4_v4_mul(celp_m4_trans((t)), (v))
 
 #define celp_v3_trans(v, t) \
-    celp_v4_to_v3(celp_v4_trans(celp_v3_to_v4((v), typeof((v).x)), (t)), typeof((v).x))
+    celp_v4_to_v3(celp_v4_trans(celp_v3_to_v4((v), CELP_TYPEOF((v).x)), (t)), CELP_TYPEOF((v).x))
 
 #define celp_v4_scale(v, s) \
     celp_m4_v4_mul(celp_m4_scale((s)), (v))
