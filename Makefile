@@ -1,8 +1,10 @@
 OUT_TEST = celp_test
-CFLAGS = -Wall -Wextra -g -O0
+#CFLAGS = -Wall -Wextra -g -O0
+CFLAGS = -g -O0
+
 $(OUT_TEST):
 	gcc \
-		-DLOG_MODE_ALL \
+		-DCELP_LOG_MODE_ALL \
 		tests/celp_test.c \
 		tests/celp_da.c \
 		tests/celp_ll.c \
@@ -21,7 +23,7 @@ test: $(OUT_TEST)
 OUT_PROFILE = celp_profile
 $(OUT_PROFILE):
 	gcc \
-		-DLOG_MODE_ALL \
+		-DCELP_LOG_MODE_ALL \
 		profiles/celp_profile_malloc.c \
 		profiles/celp_profile_arena.c \
 		profiles/celp_profile_da.c \
