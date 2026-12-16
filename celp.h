@@ -1,4 +1,4 @@
-    /*
+/*
  * celp.h - single header generic C util library.
  *
  * Provides many useful features like:
@@ -124,9 +124,10 @@ typedef const char* celp_ccharp;
 #define CELP_OUT_CLEAN  _celp_out_clean
 #define CELP_LAST_ERR   _celp_last_err
 
-#define CELP_EXTENSION    __extension__
-#define CELP_MAYBE_UNUSED __attribute__((unused))
-#define CELP_UNUSED(x)    ((void)(x))
+#define CELP_EXTENSION        __extension__
+#define CELP_MAYBE_UNUSED     __attribute__((unused))
+#define CELP_UNUSED(x)        ((void)(x))
+#define CELP_UNREACHABLE(msg) CELP_WARN(msg); abort();
 
 #define CELP_STMT_START do {
 #define CELP_STMT_END   } while(0)
@@ -443,17 +444,18 @@ celp_last_err_print(void)
  *     - LOG_MODE_ALL
  *
  *celp_log(celp_u8 priority,      - log priority, lower=more important
-           celp_log_kind_t log,   - log type
+           celp_log_kind_t log,   - log kind
            celp_ccharp file,      - __FILE__
-           celp_ccharp function,  - __FUNCTION__
+           celp_ccharp func,      - __FUNCTION__
            celp_u32 line,         - __LINE__
            FILE *out,             - which output to write to (e.g stdout,..)
-           celp_charp buff,            - which buffer to write to
-           celp_u32 bufflen,      - size of said buffer
            celp_u8 r, g, b        - rgb color value of the tag
            celp_ccharp tag,       - log tag (e.g "[ERROR] ") - gets prepended
            const char* fmt_string,- format string ("x: %f, y: %f")
            ...);                  - variadic arguments to fill the fmt_string
+ *
+ * celp_log_buff() is the same, but takes a buffer and its size, writes the
+ * message there instead.
  *
  * That being said, There exist many user friendly macro 
  * wrappers for general use.
@@ -466,8 +468,8 @@ celp_last_err_print(void)
  * ERROR and TRACE do need tracing information, so we automatically fill this 
  * out when this "enum" is passed in. These can be called as follows:
  *
- *     celp_log(0, CELP_LOG_INFO, "[MY TAG] ", "what is this: %f", x);
- *     celp_log(0, CELP_LOG_ERROR, "[FAIL] ", "what is that: %d", y);
+ *     celp_log(0, CELP_LOG_INFO_ARGS, "[MY TAG] ", "what is this: %f", x);
+ *     celp_log(0, CELP_LOG_ERROR_ARGS, "[FAIL] ", "what is that: %d", y);
  *
  * Then, theres our highest level of abstraction macros, which fill out every 
  * field for the user, bar the fmt string and args, and priority where needed.
@@ -482,8 +484,8 @@ celp_last_err_print(void)
  *     celp_charp name = "John";
  *     celp_u32 buffer_len = 256;
  *     char buffer[buffer_len];
- *     celp_log(0, CELP_LOG_KIND_NONE, CELP_FFL, stdout,
- *              buffer, buffer_len, "[MY INFO] ", 
+ *     celp_log_buff(0, CELP_LOG_KIND_NONE, CELP_FFL, NULL,
+ *                   buffer, buffer_len, 0,255,0, "[MY INFO] ", 
  *              "Hello my name is %s", name);
  */
 
@@ -505,33 +507,19 @@ typedef enum celp_log_kind_e {
 #define CELP_LOG_COLOR_MAX_LEN  20
 
 #define CELP_LOG_INFO_ARGS  \
-    (celp_log_kind_t)CELP_LOG_KIND_INFO,  NULL, NULL, 0, stdout, NULL, 0, 188,188,188 
+    (celp_log_kind_t)CELP_LOG_KIND_INFO,  NULL, NULL, 0, stdout, 188,188,188 
 
 #define CELP_LOG_DEBUG_ARGS \
-    (celp_log_kind_t)CELP_LOG_KIND_DEBUG, NULL, NULL, 0, stdout, NULL, 0, 0,150,255
+    (celp_log_kind_t)CELP_LOG_KIND_DEBUG, NULL, NULL, 0, stdout, 200,50,255
 
 #define CELP_LOG_ERROR_ARGS \
-    (celp_log_kind_t)CELP_LOG_KIND_ERROR, CELP_FFL, stderr, NULL, 0, 255,0,0
+    (celp_log_kind_t)CELP_LOG_KIND_ERROR, CELP_FFL,      stderr, 255,0,0
 
 #define CELP_LOG_TRACE_ARGS \
-    (celp_log_kind_t)CELP_LOG_KIND_TRACE, CELP_FFL, stdout, NULL, 0, 255,220,0
+    (celp_log_kind_t)CELP_LOG_KIND_TRACE, CELP_FFL,      stdout, 255,220,0
 
 #define CELP_LOG_WARN_ARGS \
-    (celp_log_kind_t)CELP_LOG_KIND_WARN, NULL, NULL, 0, stderr, NULL, 0, 255,100,0
-
-
-CELP_DEF void celp_log(celp_u8 priority,
-                       celp_log_kind_t log,
-                       celp_ccharp file,
-                       celp_ccharp function,
-                       celp_u32 line,
-                       FILE *out,
-                       celp_charp buff,
-                       celp_u32 bufflen,
-                       celp_u8 r, celp_u8 g, celp_u8 b,
-                       celp_ccharp tag,
-                       const char* fmt_string,
-                       ...);
+    (celp_log_kind_t)CELP_LOG_KIND_WARN, NULL, NULL, 0,  stderr, 255,100,0
 
 #if defined(CELP_LOG_MODE_ALL) ||   \
     defined(CELP_LOG_MODE_INFO) ||  \
@@ -549,26 +537,59 @@ CELP_DEF void celp_log(celp_u8 priority,
 
     #define CELP_INFO(fmt, ...) \
         celp_log(0,   CELP_LOG_INFO_ARGS,  "[INFO] ", fmt, ##__VA_ARGS__)
-    #define CELP_DEBUG(lvl, fmt, ...) \
-        celp_log(lvl, CELP_LOG_DEBUG_ARGS, "[DEBUG] ", fmt, ##__VA_ARGS__)
+    #define CELP_DEBUG(pri, fmt, ...) \
+        celp_log(pri, CELP_LOG_DEBUG_ARGS, "[DEBUG] ", fmt, ##__VA_ARGS__)
     #define CELP_ERROR(fmt, ...) \
         celp_log(0,   CELP_LOG_ERROR_ARGS, "[ERROR] ", fmt, ##__VA_ARGS__)
-    #define CELP_TRACE(lvl, fmt, ...) \
-        celp_log(lvl, CELP_LOG_TRACE_ARGS, "[TRACE] ", fmt, ##__VA_ARGS__)
+    #define CELP_TRACE(pri, fmt, ...) \
+        celp_log(pri, CELP_LOG_TRACE_ARGS, "[TRACE] ", fmt, ##__VA_ARGS__)
     #define CELP_WARN(fmt, ...) \
         celp_log(0,   CELP_LOG_WARN_ARGS,  "[WARN] ", fmt, ##__VA_ARGS__)
-    #define CELP_BREAK(lvl) \
-        celp_log(lvl, CELP_LOG_DEBUG_ARGS, NULL, NULL, 0, stdout, NULL, 0, "", "");
+    #define CELP_BREAK(pri) \
+        celp_log(pri, CELP_LOG_DEBUG_ARGS, "", "")
 #else
                        
 #define CELP_INFO(...)  ((void)0)
 #define CELP_DEBUG(...) ((void)0)
 #define CELP_ERROR(...) ((void)0)
 #define CELP_TRACE(...) ((void)0)
+#define CELP_WARN(...)  ((void)0)
 #define CELP_BREAK(...) ((void)0)
                                
-
 #endif //CELP_MODE_ENABLED
+       
+#define celp_log(...)      _celp_log_out(__VA_ARGS__)
+#define celp_log_buff(...) _celp_log_buff(__VA_ARGS__)
+
+#define _celp_log_out(_pri, _kind, _fi, _fu, _li, _out, \
+                 _r, _g, _b, _tag, _fmt, ...)           \
+    _celp_log((_pri), (_kind), \
+              (_fi), (_fu), (_li), \
+              (_out), NULL, 0, \
+              (_r), (_g), (_b), \
+              (_tag), (_fmt), ##__VA_ARGS__)
+
+#define _celp_log_buff(_pri, _kind, _fi, _fu, _li, _out,           \
+                       _buff, _buff_size,  _r, _g, _b, _tag, _fmt, ...) \
+    _celp_log((_pri), (_kind), \
+              (_fi), (_fu), (_li), \
+              NULL, (_buff), (_buff_size), \
+              (_r), (_g), (_b), \
+              (_tag), (_fmt), ##__VA_ARGS__)
+
+CELP_DEF void 
+_celp_log(celp_u8 priority,
+         celp_log_kind_t kind,
+         celp_ccharp file,
+         celp_ccharp func,
+         celp_u32 line,
+         FILE *out, 
+         celp_charp buff,
+         celp_u32 buff_size,
+         celp_u8 r, celp_u8 g, celp_u8 b,
+         celp_ccharp tag,
+         const char* fmt_string,
+         ...);
 
 /* generic data types and macros */
 /*
@@ -1669,8 +1690,8 @@ celp_arena_reset(celp_arena_t *arena)
         if (!(cond)) { \
             celp_test_result = CELP_TEST_RESULT_FAIL; \
             celp_test_result_worst = CELP_TEST_RESULT_FAIL; \
-            celp_log(0, CELP_LOG_KIND_ERROR, CELP_FFL, stderr, NULL, 0, \
-                    255,0,0, "[FAILURE] ", "(%s)\n", CELP_STRINGIFY(cond)); \
+            celp_log(0, CELP_LOG_KIND_ERROR, CELP_FFL, stderr, \
+                     255,0,0, "[FAILURE] ", "(%s)\n", CELP_STRINGIFY(cond)); \
         } \
     CELP_STMT_END
 
@@ -2455,26 +2476,65 @@ celp_links_unlink(celp_links_t *links, celp_link_t *link)
 #endif
 
 CELP_DEF void 
-celp_log(celp_u8 priority,
-         celp_log_kind_t log,
+_celp_log(celp_u8 priority,
+         celp_log_kind_t kind,
          celp_ccharp file,
-         celp_ccharp function,
+         celp_ccharp func,
          celp_u32 line,
          FILE *out, 
-         celp_charp buff, /* optional if you want to log to a buffer */
-         celp_u32 bufflen,
+         celp_charp buff,
+         celp_u32 buff_size,
          celp_u8 r, celp_u8 g, celp_u8 b,
          celp_ccharp tag,
          const char* fmt_string,
          ...)
 {
     if (priority > CELP_LOG_PRIORITY) return;
+
+    celp_bool trace = CELP_FALSE;
+    switch(kind) {
+        case CELP_LOG_KIND_INFO:
+            #ifdef CELP_LOG_MODE_INFO
+                break;
+            #endif 
+            return;
+        case CELP_LOG_KIND_ERROR:
+            #ifdef CELP_LOG_MODE_ERROR
+                trace = CELP_TRUE;
+                break;
+            #endif 
+            return;
+        case CELP_LOG_KIND_DEBUG:
+            #ifdef CELP_LOG_MODE_DEBUG
+                break;
+            #endif 
+            return;
+        case CELP_LOG_KIND_TRACE:
+            #ifdef CELP_LOG_MODE_TRACE
+                trace = CELP_TRUE;
+                break;
+            #endif 
+            return;
+        case CELP_LOG_KIND_WARN:
+            #ifdef CELP_LOG_MODE_WARN
+                break;
+            #endif
+            return;
+        case CELP_LOG_KIND_NONE:
+                trace = CELP_TRUE;
+                break;
+        default:
+                CELP_UNREACHABLE("celp log default switch reached");
+    }
+
     va_list args;
-    va_list args_buf;
     va_start(args, fmt_string); 
-    va_copy(args_buf, args);
     char fmt_str_trace[1024];
     celp_str_t tag_str = {0};
+
+    va_list args_buf;
+    if (buff) va_copy(args_buf, args);
+
     if (tag) {
         char tag_color[CELP_LOG_COLOR_MAX_LEN];
         snprintf(tag_color, sizeof(tag_color), CELP_LOG_COLOR_FMT, r, g, b);
@@ -2484,49 +2544,21 @@ celp_log(celp_u8 priority,
         //celp_strv_print(celp_strv(&tag_str));
     }
 
-    switch(log) {
-        case CELP_LOG_KIND_INFO:
-            #ifdef CELP_LOG_MODE_INFO
-                goto end;
-            #endif 
-            return;
-        case CELP_LOG_KIND_ERROR:
-            #ifdef CELP_LOG_MODE_ERROR
-                goto prepend;
-            #endif 
-            return;
-        case CELP_LOG_KIND_DEBUG:
-            #ifdef CELP_LOG_MODE_DEBUG
-                goto end;
-            #endif 
-            return;
-        case CELP_LOG_KIND_TRACE:
-            #ifdef CELP_LOG_MODE_TRACE
-                goto prepend;
-            #endif 
-            return;
-        case CELP_LOG_KIND_WARN:
-            #ifdef CELP_LOG_MODE_WARN
-                goto end;
-            #endif
-            return;
-        case CELP_LOG_KIND_NONE:
-                goto prepend;
+    if (trace) {
+        snprintf(fmt_str_trace, 424, "%s:%s:%d\n\t",
+                 file, func, line);
+        strncat(fmt_str_trace, fmt_string, 600);
+        fmt_string = fmt_str_trace;
     }
 
-prepend:
-    snprintf(fmt_str_trace, 424, "%s:%s:%d\n\t",
-             file, function, line);
-    strncat(fmt_str_trace, fmt_string, 600);
-    fmt_string = fmt_str_trace;
-end:
     if (out) {
         if (tag_str.items) fputs(tag_str.items, out);
         if (fmt_string)    vfprintf(out, fmt_string, args); 
         fputc('\n', out);
     }
     if (buff) {
-        vsnprintf(buff, bufflen, fmt_string, args_buf);
+        vsnprintf(buff, buff_size, fmt_string, args_buf);
+        va_end(args_buf);
     }
     va_end(args);
     celp_str_free(&tag_str, NULL);
@@ -2706,6 +2738,7 @@ celp_strv_print(const celp_strv_t view)
     #define err_to_str              celp_err_to_str
     //celp_log
     #define log                     celp_log
+    #define log_buff                celp_log_buff
     #define LOG_INFO                CELP_LOG_INFO
     #define LOG_DEBUG               CELP_LOG_DEBUG
     #define LOG_ERROR               CELP_LOG_ERROR 
