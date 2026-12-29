@@ -2718,6 +2718,8 @@ celp_strv_print(const celp_strv_t view)
     #define b8                      celp_bool
     #define b32                     celp_b32
     //MISC
+    #define UNUSED                  CELP_UNUSED
+    #define MAYBE_UNUSED            CELP_MAYBE_UNUSED
     #define COMP                    CELP_COMP 
     #define SWAP                    CELP_SWAP
     #define STRINGIFY               CELP_STRINGIFY
