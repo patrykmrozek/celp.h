@@ -89,10 +89,8 @@
 
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ > 201710L
 #    define CELP_TYPEOF typeof
-#    define CELP_AUTO   auto 
 #else
 #    define CELP_TYPEOF __typeof__
-#    define CELP_AUTO   __auto_type 
 #endif 
 
 #define CELP_TRUE   1
@@ -177,7 +175,8 @@ typedef const char* celp_ccharp;
 #define CELP_TYPE(prefix)   CELP_SUFFIX(prefix, t)
 #define CELP_ENUM(prefix)   CELP_SUFFIX(prefix, e)
 
-#define CELP_FFL __FILE__, __FUNCTION__, __LINE__
+#define CELP_FFL      __FILE__, __FUNCTION__, __LINE__
+#define CELP_FFL_NULL NULL,     NULL,         0
 
 //djb2 hash alg
 #define CELP_HASH(buffer, buffer_size) \
@@ -206,6 +205,13 @@ celp_time_now(void)
     return (celp_time_t)ts.tv_sec * 1000000000ULL + 
            (celp_time_t)ts.tv_nsec;
 }
+
+//celp color
+typedef struct celp_color_s {
+    celp_u8 r, g, b;
+} celp_color_t;
+
+#define CELP_COLOR(r, g, b) ((celp_color_t){(r),(g),(b)})
 
 /* celp errors */
 /*
@@ -498,28 +504,53 @@ typedef enum celp_log_kind_e {
    CELP_LOG_KIND_WARN,
 } celp_log_kind_t;
 
-#define CELP_LOG_COLOR(r, g, b) "\033[38;2;" \
+#define CELP_LOG_COLOR_RESET    "\033[0m"
+#define CELP_LOG_COLOR_FMT      "\033[38;2;%d;%d;%dm"
+#define CELP_LOG_COLOR_ARG(c)   (c).r, (c).g, (c).b      
+#define CELP_LOG_COLOR_MAX_LEN  20
+
+#define _CELP_LOG_COLOR(r, g, b) "\033[38;2;" \
                                 CELP_STRINGIFY(r)";" \
                                 CELP_STRINGIFY(g)";" \
                                 CELP_STRINGIFY(b)"m" 
-#define CELP_LOG_COLOR_RESET    "\033[0m"
-#define CELP_LOG_COLOR_FMT      "\033[38;2;%d;%d;%dm"
-#define CELP_LOG_COLOR_MAX_LEN  20
+#define CELP_LOG_COLOR(c) \
+    _CELP_LOG_COLOR(CELP_LOG_COLOR_ARG((c)))
+
+#define CELP_LOG_COLOR_INFO  CELP_COLOR(188, 188, 188)
+#define CELP_LOG_COLOR_DEBUG CELP_COLOR(200, 50,  255)
+#define CELP_LOG_COLOR_ERROR CELP_COLOR(255, 0,   0)
+#define CELP_LOG_COLOR_TRACE CELP_COLOR(255, 220, 0)
+#define CELP_LOG_COLOR_WARN  CELP_COLOR(255, 100, 0)
 
 #define CELP_LOG_INFO_ARGS  \
-    (celp_log_kind_t)CELP_LOG_KIND_INFO,  NULL, NULL, 0, stdout, 188,188,188 
+    CELP_LOG_KIND_INFO,  \
+    CELP_FFL_NULL, \
+    stdout, \
+    CELP_LOG_COLOR_INFO 
 
 #define CELP_LOG_DEBUG_ARGS \
-    (celp_log_kind_t)CELP_LOG_KIND_DEBUG, NULL, NULL, 0, stdout, 200,50,255
+    CELP_LOG_KIND_DEBUG, \
+    CELP_FFL_NULL, \
+    stdout, \
+    CELP_LOG_COLOR_DEBUG
 
 #define CELP_LOG_ERROR_ARGS \
-    (celp_log_kind_t)CELP_LOG_KIND_ERROR, CELP_FFL,      stderr, 255,0,0
+    CELP_LOG_KIND_ERROR, \
+    CELP_FFL, \
+    stderr, \
+    CELP_LOG_COLOR_ERROR
 
 #define CELP_LOG_TRACE_ARGS \
-    (celp_log_kind_t)CELP_LOG_KIND_TRACE, CELP_FFL,      stdout, 255,220,0
+    CELP_LOG_KIND_TRACE, \
+    CELP_FFL, \
+    stdout, \
+    CELP_LOG_COLOR_TRACE
 
 #define CELP_LOG_WARN_ARGS \
-    (celp_log_kind_t)CELP_LOG_KIND_WARN, NULL, NULL, 0,  stderr, 255,100,0
+    CELP_LOG_KIND_WARN, \
+    CELP_FFL_NULL, \
+    stderr, \
+    CELP_LOG_COLOR_WARN
 
 #if defined(CELP_LOG_MODE_ALL) ||   \
     defined(CELP_LOG_MODE_INFO) ||  \
@@ -537,16 +568,22 @@ typedef enum celp_log_kind_e {
 
     #define CELP_INFO(fmt, ...) \
         celp_log(0,   CELP_LOG_INFO_ARGS,  "[INFO] ", fmt, ##__VA_ARGS__)
+
     #define CELP_DEBUG(pri, fmt, ...) \
         celp_log(pri, CELP_LOG_DEBUG_ARGS, "[DEBUG] ", fmt, ##__VA_ARGS__)
+
     #define CELP_ERROR(fmt, ...) \
         celp_log(0,   CELP_LOG_ERROR_ARGS, "[ERROR] ", fmt, ##__VA_ARGS__)
+
     #define CELP_TRACE(pri, fmt, ...) \
         celp_log(pri, CELP_LOG_TRACE_ARGS, "[TRACE] ", fmt, ##__VA_ARGS__)
+
     #define CELP_WARN(fmt, ...) \
         celp_log(0,   CELP_LOG_WARN_ARGS,  "[WARN] ", fmt, ##__VA_ARGS__)
+
     #define CELP_BREAK(pri) \
         celp_log(pri, CELP_LOG_DEBUG_ARGS, "", "")
+
 #else
                        
 #define CELP_INFO(...)  ((void)0)
@@ -562,20 +599,18 @@ typedef enum celp_log_kind_e {
 #define celp_log_buff(...) _celp_log_buff(__VA_ARGS__)
 
 #define _celp_log_out(_pri, _kind, _fi, _fu, _li, _out, \
-                 _r, _g, _b, _tag, _fmt, ...)           \
+                      _col, _tag, _fmt, ...)           \
     _celp_log((_pri), (_kind), \
               (_fi), (_fu), (_li), \
               (_out), NULL, 0, \
-              (_r), (_g), (_b), \
-              (_tag), (_fmt), ##__VA_ARGS__)
+              (_col), (_tag), (_fmt), ##__VA_ARGS__)
 
 #define _celp_log_buff(_pri, _kind, _fi, _fu, _li, _out,           \
-                       _buff, _buff_size,  _r, _g, _b, _tag, _fmt, ...) \
+                       _buff, _buff_size,  _col, _tag, _fmt, ...) \
     _celp_log((_pri), (_kind), \
               (_fi), (_fu), (_li), \
               NULL, (_buff), (_buff_size), \
-              (_r), (_g), (_b), \
-              (_tag), (_fmt), ##__VA_ARGS__)
+              (_col) (_tag), (_fmt), ##__VA_ARGS__)
 
 CELP_DEF void 
 _celp_log(celp_u8 priority,
@@ -586,7 +621,7 @@ _celp_log(celp_u8 priority,
          FILE *out, 
          celp_charp buff,
          celp_u32 buff_size,
-         celp_u8 r, celp_u8 g, celp_u8 b,
+         celp_color_t col,
          celp_ccharp tag,
          const char* fmt_string,
          ...);
@@ -1691,7 +1726,8 @@ celp_arena_reset(celp_arena_t *arena)
             celp_test_result = CELP_TEST_RESULT_FAIL; \
             celp_test_result_worst = CELP_TEST_RESULT_FAIL; \
             celp_log(0, CELP_LOG_KIND_ERROR, CELP_FFL, stderr, \
-                     255,0,0, "[FAILURE] ", "(%s)\n", CELP_STRINGIFY(cond)); \
+                     CELP_LOG_COLOR_ERROR, "[FAILURE] ", \
+                     "(%s)\n", CELP_STRINGIFY(cond)); \
         } \
     CELP_STMT_END
 
@@ -2484,7 +2520,7 @@ _celp_log(celp_u8 priority,
          FILE *out, 
          celp_charp buff,
          celp_u32 buff_size,
-         celp_u8 r, celp_u8 g, celp_u8 b,
+         celp_color_t col,
          celp_ccharp tag,
          const char* fmt_string,
          ...)
@@ -2531,13 +2567,15 @@ _celp_log(celp_u8 priority,
     va_start(args, fmt_string); 
     char fmt_str_trace[1024];
     celp_str_t tag_str = {0};
-
     va_list args_buf;
     if (buff) va_copy(args_buf, args);
 
     if (tag) {
         char tag_color[CELP_LOG_COLOR_MAX_LEN];
-        snprintf(tag_color, sizeof(tag_color), CELP_LOG_COLOR_FMT, r, g, b);
+        snprintf(tag_color,
+                 sizeof(tag_color),
+                 CELP_LOG_COLOR_FMT,
+                 CELP_LOG_COLOR_ARG(col));
         tag_str = celp_str(tag_color);
         celp_str_append(&tag_str, tag);
         celp_str_append(&tag_str, CELP_LOG_COLOR_RESET);
