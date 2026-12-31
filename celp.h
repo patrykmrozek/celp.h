@@ -175,32 +175,37 @@ typedef const char* celp_ccharp;
 #define CELP_TYPE(prefix)   CELP_SUFFIX(prefix, t)
 #define CELP_ENUM(prefix)   CELP_SUFFIX(prefix, e)
 
-#define CELP_X_ENUM(x) \
-    x,
+/*genrates an enum with to_str functionality
+ * name is used to generate the enum (_e), type (_t) and the to_str function
+ * (_to_str)
+ * vals must be a declaration of the enum contents in X macro format, eg:
+ *      #define VALS(X) X(VAL1) X(VAL2)...
+ * the to_str func handles invalid cases, though sometimes not all members of
+ * an enum would want to have a to_str, this hasn't been handled yet..
+ * (for eg: SOME_ENUM_COUNT)
+*/
+#define CELP_X_ENUM(x) x,
+#define CELP_X_STR(x) [x] = CELP_STRINGIFY(x),
 
-#define CELP_X_STR(x) \
-    [x] = CELP_STRINGIFY(x),
-
-//genrates an enum with to_str functionality
 #define CELP_MAKE_ENUM(name, vals) \
     typedef enum CELP_ENUM(name) { \
         vals(CELP_X_ENUM) \
     } CELP_TYPE(name); \
     \
     static inline celp_ccharp \
-    CELP_SUFFIX(name, to_str)(CELP_TYPE(name) _celp_enum_name)\
+    CELP_SUFFIX(name, to_str)(CELP_TYPE(name) _celp_enum_member)\
     { \
         static celp_ccharp _celp_enum_strs[] = {vals(CELP_X_STR)}; \
-        if ((celp_usize)_celp_enum_name >= sizeof(_celp_enum_strs) / \
-                                   sizeof(*_celp_enum_strs) || \
-            !_celp_enum_strs[_celp_enum_name]) {\
+        if ((celp_usize)_celp_enum_member >= sizeof(_celp_enum_strs) / \
+                                             sizeof(*_celp_enum_strs) || \
+            !_celp_enum_strs[_celp_enum_member]) {\
             return "[INVALID ENUM NAME FOR " CELP_STRINGIFY(name) "]"; \
         }\
-        return _celp_enum_strs[_celp_enum_name]; \
+        return _celp_enum_strs[_celp_enum_member]; \
     }
 
 #define CELP_FFL      __FILE__, __FUNCTION__, __LINE__
-#define CELP_FFL_NULL NULL,     NULL,         0
+#define CELP_FFL_NULL   NULL,       NULL,         0
 
 //djb2 hash alg
 #define CELP_HASH(buffer, buffer_size) \
