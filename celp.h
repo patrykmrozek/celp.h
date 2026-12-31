@@ -175,6 +175,30 @@ typedef const char* celp_ccharp;
 #define CELP_TYPE(prefix)   CELP_SUFFIX(prefix, t)
 #define CELP_ENUM(prefix)   CELP_SUFFIX(prefix, e)
 
+#define CELP_X_ENUM(x) \
+    x,
+
+#define CELP_X_STR(x) \
+    [x] = CELP_STRINGIFY(x),
+
+//genrates an enum with to_str functionality
+#define CELP_MAKE_ENUM(name, vals) \
+    typedef enum CELP_ENUM(name) { \
+        vals(CELP_X_ENUM) \
+    } CELP_TYPE(name); \
+    \
+    static inline celp_ccharp \
+    CELP_SUFFIX(name, to_str)(CELP_TYPE(name) _celp_enum_name)\
+    { \
+        static celp_ccharp _celp_enum_strs[] = {vals(CELP_X_STR)}; \
+        if ((celp_usize)_celp_enum_name >= sizeof(_celp_enum_strs) / \
+                                   sizeof(*_celp_enum_strs) || \
+            !_celp_enum_strs[_celp_enum_name]) {\
+            return "[INVALID ENUM NAME FOR " CELP_STRINGIFY(name) "]"; \
+        }\
+        return _celp_enum_strs[_celp_enum_name]; \
+    }
+
 #define CELP_FFL      __FILE__, __FUNCTION__, __LINE__
 #define CELP_FFL_NULL NULL,     NULL,         0
 
@@ -2766,6 +2790,7 @@ celp_strv_print(const celp_strv_t view)
     #define CATTT                   CELP_CATTT
     #define PREFIX                  CELP_PREFIX
     #define SUFFIX                  CELP_SUFFIX
+    #define MAKE_ENUM               CELP_MAKE_ENUM
     #define HASH                    CELP_HASH  
     #define MIN                     CELP_MIN
     #define MAX                     CELP_MAX
@@ -2787,6 +2812,7 @@ celp_strv_print(const celp_strv_t view)
     #define DEBUG                   CELP_DEBUG 
     #define ERROR                   CELP_ERROR 
     #define TRACE                   CELP_TRACE
+    #define WARN                    CELP_WARN
     #define BREAK                   CELP_BREAK
     //CELP_DA
     #define da                      celp_da
