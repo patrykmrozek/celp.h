@@ -330,12 +330,21 @@ celp_last_err_print(void)
                                             &celp__err_local; \
     CELP_ERR_CLEAR(celp__err); \
 
+#ifdef CELP_PANIC_ON_ERR
+#   define CELP_PANIC(fmt, ...) \
+        celp_log(0, CELP_LOG_ERROR_ARGS, "[PANIC]", fmt, ##__VA_ARGS__); \
+        abort();
+#else
+#   define CELP_PANIC(fmt, ...) (void)(fmt)
+#endif
+
 #define CELP_ERR_RAISE(err, err_code) \
     CELP__STMT_START \
         CELP_ERR_SET((err), (err_code)); \
         celp_ccharp _fname = \
             (celp__fname) ? (celp__fname) : __FILE__; \
         CELP_ERR_SET_LAST((err_code), __FILE__, _fname, __LINE__); \
+        CELP_PANIC("%s", celp_err_to_str(err_code)); \
     CELP__STMT_END
 
 /* celp internal helper api */

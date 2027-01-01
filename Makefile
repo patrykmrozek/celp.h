@@ -5,6 +5,7 @@ CFLAGS = -g -O0
 $(OUT_TEST):
 	gcc \
 		-DCELP_LOG_MODE_ALL \
+		-DCELP_PANIC_ON_ERR \
 		tests/celp_test.c \
 		tests/celp_stack.c \
 		tests/celp_da.c \
