@@ -6,6 +6,7 @@ $(OUT_TEST):
 	gcc \
 		-DCELP_LOG_MODE_ALL \
 		tests/celp_test.c \
+		tests/celp_stack.c \
 		tests/celp_da.c \
 		tests/celp_ll.c \
 		tests/celp_ll_noerror.c \

@@ -181,10 +181,10 @@ typedef const char* celp_ccharp;
         vals(CELP__X_ENUM) \
     } CELP_TYPE(name); \
     \
-    static inline celp_ccharp \
+    CELP_PRIVATE CELP_INLINE celp_ccharp \
     CELP_SUFFIX(name, to_str)(CELP_TYPE(name) celp__enum_member)\
     { \
-        static celp_ccharp celp__enum_strs[] = {vals(CELP__X_STR)}; \
+        CELP_PRIVATE celp_ccharp celp__enum_strs[] = {vals(CELP__X_STR)}; \
         if ((celp_usize)celp__enum_member >= sizeof(celp__enum_strs) / \
                                              sizeof(*celp__enum_strs) || \
             !celp__enum_strs[celp__enum_member]) {\
@@ -256,11 +256,11 @@ typedef struct celp_color_s {
     X(CELP_ERR_ARG) \
     X(CELP_ERR_MISSING) \
     X(CELP_ERR_INVALID) \
-    X(CELP_ERR_UNKNOWN) \
     X(CELP_ERR_FOPEN) \
     X(CELP_ERR_FSEEK) \
     X(CELP_ERR_FTELL) \
-    X(CELP_ERR_FREAD)
+    X(CELP_ERR_FREAD) \
+    X(CELP_ERR_UNKNOWN)
 
 CELP_MAKE_ENUM(celp_err, CELP_ERR_VALS)
 
@@ -308,9 +308,7 @@ celp_last_err_print(void)
 }
 
 #define celp__err_opt(err, ...) (err)
-
-#define CELP_ERR_OPT(...) \
-    celp__err_opt(__VA_OPT__(__VA_ARGS__,) NULL)
+#define CELP_ERR_OPT(...) celp__err_opt(__VA_OPT__(__VA_ARGS__,) NULL)
 
 #define CELP_ERR_CLEAR(err)         (*(err) = CELP_ERR_OK)
 #define CELP_ERR_SET(err, err_code) (*(err) = (err_code))
@@ -652,6 +650,59 @@ celp__log(celp_u8 priority,
  *
  *      celp_example_free(&object);
  */
+
+/* celp stack */
+/*
+ * celp_stack(int);
+ * celp_stack_t(int) s;
+ * celp_stack_init(&s);
+ * celp_stack_push(&s, 10);
+ * int popped = celp_stack_pop(&s);
+ */
+#define celp__stack(T)  CELP_SUFFIX(celp_stack, T)
+#define celp_stack_s(T) CELP_STRUCT(celp__stack(T))
+#define celp_stack_t(T) CELP_TYPE(celp__stack(T))
+
+#define celp_stack(T, count) \
+    typedef struct celp_da_s(T) { \
+        T data[(count)]; \
+        celp_u32 sp; \
+        celp_usize max; \
+    } celp_stack_t(T);
+
+#define celp__stack_init(stack) \
+    CELP__STMT_START \
+        (stack)->sp = 0; \
+        (stack)->max = sizeof((stack)->data) / sizeof((stack)->data[0]); \
+    CELP__STMT_END
+
+#define celp__stack_push(stack, x, err) \
+    CELP__STMT_START \
+        CELP_INIT((err), stack_push); \
+        CELP_REQUIRE((stack)->sp+1 < (stack)->max, CELP_ERR_OOB); \
+        (stack)->data[(stack)->sp++] = (x); \
+        CELP_END(); \
+    CELP__STMT_END
+
+#define celp__stack_pop(stack, err) \
+    CELP__EXPR_START \
+        CELP_INIT((err), stack_pop, typeof((stack)->data[0])); \
+        CELP_REQUIRE((stack)->sp > 0, CELP_ERR_OOB); \
+        CELP_RETURN((stack)->data[--(stack)->sp]); \
+    CELP__EXPR_END
+
+#define celp_stack_init(stack) \
+    celp__stack_init((stack))
+
+#define celp_stack_push(stack, x, ...) \
+    celp__stack_push( \
+            (stack), (x), \
+            CELP_ERR_OPT(__VA_ARGS__))
+
+#define celp_stack_pop(stack, ...) \
+    celp__stack_pop( \
+            (stack), \
+            CELP_ERR_OPT(__VA_ARGS__))
 
 /* celp dynamic array */
 /*

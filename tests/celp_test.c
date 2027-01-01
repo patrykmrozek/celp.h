@@ -1,6 +1,7 @@
 #define CELP_IMPLEMENTATION
 #include "../celp.h"
 
+extern void test_celp_stack();
 extern void test_celp_da();
 extern void test_celp_ll();
 extern void test_celp_ll_noerror();
@@ -12,6 +13,7 @@ extern void test_celp_arena();
 
 int main()
 {
+    test_celp_stack();
     test_celp_da();
     test_celp_ll();
     test_celp_ll_noerror();
