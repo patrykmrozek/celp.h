@@ -669,6 +669,9 @@ celp__log(celp_u8 priority,
  * celp_stack_push(&s, 10);
  * int popped = celp_stack_pop(&s);
  */
+#define celp_stack_fmt "stack<%p> sp: %u, max: %zu"
+#define celp_stack_arg(s) (s)->data, (s)->sp, (s)->max
+
 #define celp__stack(T)  CELP_SUFFIX(celp_stack, T)
 #define celp_stack_s(T) CELP_STRUCT(celp__stack(T))
 #define celp_stack_t(T) CELP_TYPE(celp__stack(T))
@@ -743,6 +746,9 @@ celp__log(celp_u8 priority,
  *
  * TODO: realloc when shrinking.
  */
+#define celp_da_fmt     "dynamic array<%p> count: %zu, capacity: %zu"
+#define celp_da_arg(da) (da)->items, (da)->count, (da)->capacity
+
 #define celp__da(T)  CELP_SUFFIX(celp_da, T)
 #define celp_da_s(T) CELP_STRUCT(celp__da(T))
 #define celp_da_t(T) CELP_TYPE(celp__da(T))
@@ -954,6 +960,8 @@ celp__log(celp_u8 priority,
  *
  *     celp_lln_t(celp_u32) node = celp_ll_get_at_index_node(&linked, 1);
  */
+#define celp_ll_fmt "linked list<head: %p, tail: %p> count: %zu"
+#define celp_ll_arg(ll) (ll)->head, (ll)->tail, (ll)->count
 #define celp__lln(T)  CELP_SUFFIX(celp_lln, T)
 #define celp_lln_s(T) CELP_STRUCT(celp__lln(T))
 #define celp_lln_t(T) CELP_TYPE(celp__lln(T))
@@ -1346,6 +1354,9 @@ celp_links_unlink(
  * TODO: realloc and rehash after certain size
  * TODO: update hashing func
  */
+#define celp_map_fmt "map<%p> count: %zu"
+#define celp_map_arg(map) (map)->buckets.items, (map)->count 
+
 #define celp__map(kT, vT)  CELP_SUFFIX(CELP_SUFFIX(celp_map, kT), vT)
 #define celp_map_t(kT, vT) CELP_TYPE(celp__map(kT, vT))
 #define celp_map_s(kT, vT) CELP_STRUCT(celp__map(kT, vT))

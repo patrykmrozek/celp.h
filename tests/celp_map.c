@@ -9,6 +9,7 @@ celp_err_t error = CELP_ERR_OK;
 CELP_TEST_SETUP(map)
 {
     celp_map_init(&map, &error);
+    CELP_INFO(celp_map_fmt, celp_map_arg(&map));
 }
 
 CELP_TEST_TEARDOWN(map)
@@ -19,7 +20,7 @@ CELP_TEST_TEARDOWN(map)
 CELP_TESTCASE(map_hash)
 {
     int key = 10000;
-    celp_u32 hash = _celp_map_get_hash(&map, key);
+    celp_u32 hash = celp__map_get_hash(&map, key);
     CELP_EXPECT(hash<=CELP_MAP_INITIAL_CAPACITY);
 }
 

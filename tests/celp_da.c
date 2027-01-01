@@ -9,6 +9,7 @@ static celp_err_t err = CELP_ERR_OK;
 CELP_TEST_SETUP(da_setup)
 {
     celp_da_init(&n);
+    CELP_INFO(celp_da_fmt, celp_da_arg(&n));
 }
 
 CELP_TEST_TEARDOWN(da_teardown)

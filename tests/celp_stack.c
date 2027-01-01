@@ -11,7 +11,7 @@ CELP_TEST_SETUP(stack_setup)
 {
     err = CELP_ERR_OK;
     celp_stack_init(&s);
-    CELP_DEBUG(0, "max: %d", s.max);
+    CELP_INFO(celp_stack_fmt, celp_stack_arg(&s));
 }
 
 CELP_TESTCASE(stack_push)
