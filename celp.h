@@ -664,44 +664,44 @@ celp__log(celp_u8 priority,
 #define celp_stack_t(T) CELP_TYPE(celp__stack(T))
 
 #define celp_stack(T, count) \
-    typedef struct celp_da_s(T) { \
+    typedef struct celp_stack_s(T) { \
         T data[(count)]; \
         celp_u32 sp; \
         celp_usize max; \
     } celp_stack_t(T);
 
-#define celp__stack_init(stack) \
+#define celp__stack_init(s) \
     CELP__STMT_START \
-        (stack)->sp = 0; \
-        (stack)->max = sizeof((stack)->data) / sizeof((stack)->data[0]); \
+        (s)->sp = 0; \
+        (s)->max = sizeof((s)->data) / sizeof((s)->data[0]); \
     CELP__STMT_END
 
-#define celp__stack_push(stack, x, err) \
+#define celp__stack_push(s, x, err) \
     CELP__STMT_START \
         CELP_INIT((err), stack_push); \
-        CELP_REQUIRE((stack)->sp+1 < (stack)->max, CELP_ERR_OOB); \
-        (stack)->data[(stack)->sp++] = (x); \
+        CELP_REQUIRE((s)->sp+1 < (s)->max, CELP_ERR_OOB); \
+        (s)->data[(s)->sp++] = (x); \
         CELP_END(); \
     CELP__STMT_END
 
-#define celp__stack_pop(stack, err) \
+#define celp__stack_pop(s, err) \
     CELP__EXPR_START \
-        CELP_INIT((err), stack_pop, typeof((stack)->data[0])); \
-        CELP_REQUIRE((stack)->sp > 0, CELP_ERR_OOB); \
-        CELP_RETURN((stack)->data[--(stack)->sp]); \
+        CELP_INIT((err), stack_pop, typeof((s)->data[0])); \
+        CELP_REQUIRE((s)->sp > 0, CELP_ERR_OOB); \
+        CELP_RETURN((s)->data[--(s)->sp]); \
     CELP__EXPR_END
 
-#define celp_stack_init(stack) \
-    celp__stack_init((stack))
+#define celp_stack_init(s) \
+    celp__stack_init((s))
 
-#define celp_stack_push(stack, x, ...) \
+#define celp_stack_push(s, x, ...) \
     celp__stack_push( \
-            (stack), (x), \
+            (s), (x), \
             CELP_ERR_OPT(__VA_ARGS__))
 
-#define celp_stack_pop(stack, ...) \
+#define celp_stack_pop(s, ...) \
     celp__stack_pop( \
-            (stack), \
+            (s), \
             CELP_ERR_OPT(__VA_ARGS__))
 
 /* celp dynamic array */
@@ -2851,6 +2851,7 @@ celp_strv_print(const celp_strv_t view)
     #define BREAK                   CELP_BREAK
     //CELP_STACK
     #define stack                   celp_stack
+    #define stack_t                 celp_stack_t
     #define stack_init              celp_stack_init
     #define stack_push              celp_stack_push
     #define stack_pop               celp_stack_pop
