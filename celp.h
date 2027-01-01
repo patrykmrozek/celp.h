@@ -670,6 +670,9 @@ celp_last_err(void)
  */
 #define celp_stack_fmt "stack<%p> sp: %u, max: %zu"
 #define celp_stack_arg(s) (s)->data, (s)->sp, (s)->max
+#define celp_stack_print(s) \
+    celp_log(0, CELP_LOG_INFO_ARGS, "[STACK] ", \
+             celp_stack_fmt, celp_stack_arg((s)))
 
 #define celp__stack(T)  CELP_SUFFIX(celp_stack, T)
 #define celp_stack_s(T) CELP_STRUCT(celp__stack(T))
@@ -747,6 +750,9 @@ celp_last_err(void)
  */
 #define celp_da_fmt     "dynamic array<%p> count: %zu, capacity: %zu"
 #define celp_da_arg(da) (da)->items, (da)->count, (da)->capacity
+#define celp_da_print(da) \
+    celp_log(0, CELP_LOG_INFO_ARGS, "[DA] ", \
+             celp_da_fmt, celp_da_arg((da)))
 
 #define celp__da(T)  CELP_SUFFIX(celp_da, T)
 #define celp_da_s(T) CELP_STRUCT(celp__da(T))
@@ -961,6 +967,10 @@ celp_last_err(void)
  */
 #define celp_ll_fmt "linked list<head: %p, tail: %p> count: %zu"
 #define celp_ll_arg(ll) (ll)->head, (ll)->tail, (ll)->count
+#define celp_ll_print(ll) \
+        celp_log(0, CELP_LOG_INFO_ARGS, "[LL] ", \
+                 celp_ll_fmt, celp_ll_arg((ll)))
+
 #define celp__lln(T)  CELP_SUFFIX(celp_lln, T)
 #define celp_lln_s(T) CELP_STRUCT(celp__lln(T))
 #define celp_lln_t(T) CELP_TYPE(celp__lln(T))
@@ -1355,6 +1365,9 @@ celp_links_unlink(
  */
 #define celp_map_fmt "map<%p> count: %zu"
 #define celp_map_arg(map) (map)->buckets.items, (map)->count 
+#define celp_map_print(map) \
+    celp_log(0, CELP_LOG_INFO_ARGS, "[MAP] ", \
+             celp_map_fmt, celp_map_arg((map)))
 
 #define celp__map(kT, vT)  CELP_SUFFIX(CELP_SUFFIX(celp_map, kT), vT)
 #define celp_map_t(kT, vT) CELP_TYPE(celp__map(kT, vT))
@@ -2830,7 +2843,8 @@ celp_strv_slice(const celp_str_t *str, celp_usize start, celp_usize n)
 CELP_DEF void 
 celp_strv_print(const celp_strv_t view)
 {
-    printf("%.*s\n", (int)view.count, view.items);
+    celp_log(0, CELP_LOG_INFO_ARGS, "[STRV] ",
+             "%.*s\n", (int)view.count, view.items);
 }
 
 #endif //CELP_IMPLEMENTATION
@@ -2895,12 +2909,18 @@ celp_strv_print(const celp_strv_t view)
     //CELP_STACK
     #define stack                   celp_stack
     #define stack_t                 celp_stack_t
+    #define stack_fmt               celp_stack_fmt
+    #define stack_arg               celp_stack_arg
+    #define stack_print             celp_stack_print
     #define stack_init              celp_stack_init
     #define stack_push              celp_stack_push
     #define stack_pop               celp_stack_pop
     //CELP_DA
     #define da                      celp_da
     #define da_t                    celp_da_t
+    #define da_fmt                  celp_da_fmt
+    #define da_arg                  celp_da_arg
+    #define da_print                celp_da_print
     #define da_init                 celp_da_init
     #define da_clear                celp_da_clear
     #define da_is_empty             celp_da_is_empty
@@ -2917,6 +2937,9 @@ celp_strv_print(const celp_strv_t view)
     //celp_ll
     #define ll                      celp_ll 
     #define ll_t                    celp_ll_t
+    #define ll_fmt                  celp_ll_fmt
+    #define ll_arg                  celp_ll_arg
+    #define ll_print                celp_ll_print
     #define ll_init                 celp_ll_init
     #define ll_is_empty             celp_ll_is_empty
     #define ll_get_first            celp_ll_get_first
@@ -2944,6 +2967,9 @@ celp_strv_print(const celp_strv_t view)
     #define kv_t                    celp_kv_t
     #define map                     celp_map
     #define map_t                   celp_map_t 
+    #define map_fmt                 celp_map_fmt
+    #define map_arg                 celp_map_arg
+    #define map_print               celp_map_print
     #define map_init                celp_map_init
     #define map_is_empty            celp_map_is_empty
     #define map_insert              celp_map_insert
