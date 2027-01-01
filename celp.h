@@ -2849,6 +2849,11 @@ celp_strv_print(const celp_strv_t view)
     #define TRACE                   CELP_TRACE
     #define WARN                    CELP_WARN
     #define BREAK                   CELP_BREAK
+    //CELP_STACK
+    #define stack                   celp_stack
+    #define stack_init              celp_stack_init
+    #define stack_push              celp_stack_push
+    #define stack_pop               celp_stack_pop
     //CELP_DA
     #define da                      celp_da
     #define da_t                    celp_da_t
