@@ -164,6 +164,8 @@ typedef const char* celp_ccharp;
 #define CELP_TYPE(prefix)   CELP_SUFFIX(prefix, t)
 #define CELP_ENUM(prefix)   CELP_SUFFIX(prefix, e)
 
+#define CELP_COUNT_OF(arrp) (sizeof(arrp) / sizeof(*arrp)) 
+
 /*genrates an enum with to_str functionality
  * name is used to generate the enum (_e), type (_t) and the to_str function
  * (_to_str)
@@ -185,8 +187,7 @@ typedef const char* celp_ccharp;
     CELP_SUFFIX(name, to_str)(CELP_TYPE(name) celp__enum_member)\
     { \
         CELP_PRIVATE celp_ccharp celp__enum_strs[] = {vals(CELP__X_STR)}; \
-        if ((celp_usize)celp__enum_member >= sizeof(celp__enum_strs) / \
-                                             sizeof(*celp__enum_strs) || \
+        if ((celp_usize)celp__enum_member >= CELP_COUNT_OF(celp__enum_strs) || \
             !celp__enum_strs[celp__enum_member]) {\
             return "[INVALID ENUM NAME FOR " CELP_STRINGIFY(name) "]"; \
         }\
@@ -672,8 +673,9 @@ celp__log(celp_u8 priority,
 
 #define celp__stack_init(s) \
     CELP__STMT_START \
+        /*(s)->data = {0};*/ \
         (s)->sp = 0; \
-        (s)->max = sizeof((s)->data) / sizeof((s)->data[0]); \
+        (s)->max = CELP_COUNT_OF((s)->data); \
     CELP__STMT_END
 
 #define celp__stack_push(s, x, err) \
@@ -2825,6 +2827,7 @@ celp_strv_print(const celp_strv_t view)
     #define CATTT                   CELP_CATTT
     #define PREFIX                  CELP_PREFIX
     #define SUFFIX                  CELP_SUFFIX
+    #define COUNT_OF                CELP_COUNT_OF
     #define MAKE_ENUM               CELP_MAKE_ENUM
     #define HASH                    CELP_HASH  
     #define MIN                     CELP_MIN
