@@ -232,6 +232,9 @@ typedef struct celp_color_s {
 
 #define CELP_COLOR(r, g, b) ((celp_color_t){(r),(g),(b)})
 
+#define CELP_COLOR_GREEN CELP_COLOR(0, 255, 0)
+#define CELP_COLOR_RED   CELP_COLOR(255, 0, 0)
+
 /* celp logging */
 /*
  * celp_log() is designed to be a detailed logger, giving the user absolute 
@@ -312,7 +315,7 @@ typedef enum celp_log_kind_e {
 
 #define CELP_LOG_COLOR_INFO  CELP_COLOR(188, 188, 188)
 #define CELP_LOG_COLOR_DEBUG CELP_COLOR(200, 50,  255)
-#define CELP_LOG_COLOR_ERROR CELP_COLOR(255, 0,   0)
+#define CELP_LOG_COLOR_ERROR CELP_COLOR_RED
 #define CELP_LOG_COLOR_TRACE CELP_COLOR(255, 220, 0)
 #define CELP_LOG_COLOR_WARN  CELP_COLOR(255, 100, 0)
 
@@ -1947,10 +1950,11 @@ CELP_MAYBE_UNUSED CELP_PRIVATE celp_test_suite_t *celp_test_suite_curr;
         celp_testcase_t *celp__test = celp_link_part_of(celp__test_link, \
                                                         celp_testcase_t, \
                                                         link); \
-        celp_log(0, CELP_LOG_INFO_ARGS, \
+        celp_b8 fail = (celp__test->result==CELP_TEST_RESULT_FAIL); \
+        celp_log(0, CELP_LOG_KIND_INFO, CELP_FFL_NULL, stdout, \
+                (fail) ? CELP_COLOR_RED : CELP_COLOR_GREEN, \
                 "\t[TESTCASE] ", "%s %s", celp__test->name, \
-                (celp__test->result==CELP_TEST_RESULT_FAIL) ? \
-                "[FAIL]" : "[PASS]"); \
+                (fail) ? "[FAIL]" : "[PASS]"); \
     } \
     celp_log(0, CELP_LOG_INFO_ARGS, \
             "[REPORT] ", "RUNS: %d - PASSED: %d - FAILED: %d" \
